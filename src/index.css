@@ -1,0 +1,191 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/figtree";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light dark;
+  --background: oklch(0.975 0.006 152);
+  --foreground: oklch(0.12 0.014 152);
+  --card: oklch(0.996 0.003 152);
+  --card-foreground: oklch(0.12 0.014 152);
+  --popover: oklch(0.996 0.003 152);
+  --popover-foreground: oklch(0.12 0.014 152);
+  --primary: oklch(0.55 0.18 152);
+  --primary-foreground: oklch(0.99 0.003 152);
+  --secondary: oklch(0.94 0.012 152);
+  --secondary-foreground: oklch(0.16 0.018 152);
+  --muted: oklch(0.94 0.01 152);
+  --muted-foreground: oklch(0.4 0.016 152);
+  --accent: oklch(0.92 0.016 152);
+  --accent-foreground: oklch(0.12 0.014 152);
+  --destructive: oklch(0.51 0.22 26);
+  --destructive-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.58 0.16 68);
+  --warning-foreground: oklch(0.16 0.05 68);
+  --border: oklch(0.84 0.014 152);
+  --input: oklch(0.81 0.015 152);
+  --ring: oklch(0.55 0.18 152);
+  --chart-1: oklch(0.55 0.18 152);
+  --chart-2: oklch(0.42 0.03 152);
+  --chart-3: oklch(0.56 0.025 152);
+  --chart-4: oklch(0.68 0.02 152);
+  --chart-5: oklch(0.28 0.025 152);
+  --radius: 0.45rem;
+  --sidebar: oklch(0.955 0.009 152);
+  --sidebar-foreground: oklch(0.15 0.016 152);
+  --sidebar-primary: oklch(0.55 0.18 152);
+  --sidebar-primary-foreground: oklch(0.99 0.003 152);
+  --sidebar-accent: oklch(0.91 0.018 152);
+  --sidebar-accent-foreground: oklch(0.12 0.014 152);
+  --sidebar-border: oklch(0.855 0.014 152);
+  --sidebar-ring: oklch(0.55 0.18 152);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+.dark {
+  --background: oklch(0.105 0.008 152);
+  --foreground: oklch(0.975 0.006 152);
+  --card: oklch(0.16 0.011 152);
+  --card-foreground: oklch(0.975 0.006 152);
+  --popover: oklch(0.185 0.012 152);
+  --popover-foreground: oklch(0.975 0.006 152);
+  --primary: oklch(0.7 0.17 152);
+  --primary-foreground: oklch(0.12 0.03 152);
+  --secondary: oklch(0.22 0.014 152);
+  --secondary-foreground: oklch(0.975 0.006 152);
+  --muted: oklch(0.22 0.012 152);
+  --muted-foreground: oklch(0.76 0.016 152);
+  --accent: oklch(0.25 0.018 152);
+  --accent-foreground: oklch(0.98 0.006 152);
+  --destructive: oklch(0.69 0.2 24);
+  --destructive-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.16 0.05 75);
+  --border: oklch(0.95 0.015 152 / 18%);
+  --input: oklch(0.95 0.015 152 / 24%);
+  --ring: oklch(0.7 0.17 152);
+  --chart-1: oklch(0.7 0.17 152);
+  --chart-2: oklch(0.62 0.035 152);
+  --chart-3: oklch(0.74 0.025 152);
+  --chart-4: oklch(0.48 0.03 152);
+  --chart-5: oklch(0.84 0.02 152);
+  --sidebar: oklch(0.13 0.01 152);
+  --sidebar-foreground: oklch(0.96 0.008 152);
+  --sidebar-primary: oklch(0.7 0.17 152);
+  --sidebar-primary-foreground: oklch(0.12 0.03 152);
+  --sidebar-accent: oklch(0.23 0.018 152);
+  --sidebar-accent-foreground: oklch(0.98 0.006 152);
+  --sidebar-border: oklch(0.95 0.015 152 / 16%);
+  --sidebar-ring: oklch(0.7 0.17 152);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Figtree Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    margin: 0;
+    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+    @media (max-width: 639px) {
+      font-size: clamp(16px, 4.1vw, 18px);
+    }
+  }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+@keyframes mic-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-6px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+  90% {
+    transform: translateX(-2px);
+  }
+}
+
+.animate-mic-shake {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mic-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}

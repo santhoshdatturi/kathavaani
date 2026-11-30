@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem("theme");
+          const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const resolved =
+            stored === "light" || stored === "dark" ? stored : systemDark ? "dark" : "light";
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              stored === "light" || stored === "dark" ? stored : "light dark",
+            );
+          }
+          document.documentElement.classList.toggle("dark", resolved === "dark");
+        } catch {
+          // Ignore storage access errors in restricted contexts
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/logo.ico" />
+    <title>Khatha Vaani</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
