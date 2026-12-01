@@ -4,7 +4,6 @@ import {
   AlertCircleIcon,
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
-  CheckIcon,
   Loader2Icon,
   TruckIcon,
   UsersIcon,
@@ -150,7 +149,6 @@ export function BatchVoiceReviewDialog({
   const [rows, setRows] = useState<BatchTransactionDraft[]>(() =>
     buildInitialDrafts(items, partyKind),
   );
-  const [attachAudio, setAttachAudio] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -195,7 +193,7 @@ export function BatchVoiceReviewDialog({
     setIsSubmitting(true);
 
     let sharedAudioFileId: string | null = null;
-    if (attachAudio && audioBlob) {
+    if (audioBlob) {
       try {
         const mimeType = audioBlob.type || "audio/webm";
         const ext = mimeType.includes("mp4") ? "m4a" : "webm";
@@ -510,23 +508,7 @@ export function BatchVoiceReviewDialog({
 
       <div className="space-y-3 border-t border-border px-5 py-4">
         {audioUrl && rows.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <VoiceNotePlayer src={audioUrl} initialDurationSeconds={durationSeconds} />
-            <button
-              type="button"
-              disabled={isSubmitting}
-              aria-pressed={attachAudio}
-              onClick={() => setAttachAudio((prev) => !prev)}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors sm:min-h-0 sm:px-2.5 ${
-                attachAudio
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border bg-muted/40 text-muted-foreground"
-              }`}
-            >
-              {attachAudio && <CheckIcon className="size-3" aria-hidden="true" />}
-              <span>Attach voice proof</span>
-            </button>
-          </div>
+          <VoiceNotePlayer src={audioUrl} initialDurationSeconds={durationSeconds} />
         )}
 
         <div className="flex items-center justify-end gap-2">

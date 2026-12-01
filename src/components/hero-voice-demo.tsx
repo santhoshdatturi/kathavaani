@@ -264,7 +264,7 @@ export function HeroVoiceDemo() {
   const PartyIcon = isSupplier ? TruckIcon : UsersIcon;
 
   return (
-    <div ref={containerRef} data-space-demo className="w-full space-y-4">
+    <div ref={containerRef} data-space-demo className="mx-auto w-full max-w-lg space-y-4">
       {/* Top control bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
@@ -311,7 +311,7 @@ export function HeroVoiceDemo() {
           }}
           aria-label={isPaused ? "Play demo (Space)" : "Pause demo (Space)"}
           aria-keyshortcuts="Space"
-          className="h-10 gap-1.5 rounded-xl px-3 text-xs font-medium sm:h-8"
+          className="h-12 gap-1.5 rounded-xl px-3.5 text-xs font-medium sm:h-10"
         >
           {isPaused ? (
             <>

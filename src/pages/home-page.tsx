@@ -1,11 +1,14 @@
+import { useState } from "react";
 import {
   ArrowRightIcon,
   CheckIcon,
   LanguagesIcon,
+  MenuIcon,
   MicIcon,
   ScaleIcon,
   ShieldCheckIcon,
   SmartphoneIcon,
+  XIcon,
 } from "lucide-react";
 import { Link } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
@@ -20,6 +23,15 @@ import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+
+const NAV_LINKS = [
+  { href: "#ledger", label: "Katha" },
+  { href: "#visual-guide", label: "Visual guide" },
+  { href: "#batch-voice", label: "Batch" },
+  { href: "#reminders", label: "QR reminders" },
+  { href: "#dashboard", label: "Overview" },
+  { href: "#history", label: "History" },
+] as const;
 
 const HERO_POINTS = [
   {
@@ -37,6 +49,8 @@ const HERO_POINTS = [
 ] as const;
 
 export function HomePage() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-sm">
@@ -45,6 +59,19 @@ export function HomePage() {
             <BrandLogo className="size-6 shrink-0" aria-hidden="true" />
             <BrandWordmark />
           </Link>
+
+          <nav aria-label="Home sections" className="hidden items-center gap-5 md:flex">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <Link to="/sign-in">
@@ -52,8 +79,43 @@ export function HomePage() {
                 Sign in
               </Button>
             </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              className="size-11 md:hidden"
+            >
+              {isMobileMenuOpen ? (
+                <XIcon className="size-5" aria-hidden="true" />
+              ) : (
+                <MenuIcon className="size-5" aria-hidden="true" />
+              )}
+            </Button>
           </div>
         </div>
+
+        {isMobileMenuOpen && (
+          <nav
+            aria-label="Mobile sections"
+            className="border-t border-border bg-background px-4 py-3 md:hidden"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="flex-1">
@@ -125,13 +187,27 @@ export function HomePage() {
           </div>
         </section>
 
-        <HomeLedgerSection />
-        <HomeVisualGuideSection />
-        <HomeBatchVoiceSection />
-        <HomeDisambiguationSection />
-        <HomeRemindersSection />
-        <HomeDashboardSection />
-        <HomeHistorySection />
+        <div id="ledger" className="scroll-mt-16">
+          <HomeLedgerSection />
+        </div>
+        <div id="visual-guide" className="scroll-mt-16">
+          <HomeVisualGuideSection />
+        </div>
+        <div id="batch-voice" className="scroll-mt-16">
+          <HomeBatchVoiceSection />
+        </div>
+        <div id="name-match" className="scroll-mt-16">
+          <HomeDisambiguationSection />
+        </div>
+        <div id="reminders" className="scroll-mt-16">
+          <HomeRemindersSection />
+        </div>
+        <div id="dashboard" className="scroll-mt-16">
+          <HomeDashboardSection />
+        </div>
+        <div id="history" className="scroll-mt-16">
+          <HomeHistorySection />
+        </div>
 
         {/* Closing CTA */}
         <section className="border-t border-border/70 py-14 sm:py-20">

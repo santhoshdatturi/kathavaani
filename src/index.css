@@ -149,6 +149,9 @@
   }
   html {
     @apply font-sans;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
     @media (max-width: 639px) {
       font-size: clamp(16px, 4.1vw, 18px);
     }
