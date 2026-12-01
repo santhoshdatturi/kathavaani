@@ -11,6 +11,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroVoiceDemo } from "@/components/hero-voice-demo";
 import { HomeBatchVoiceSection } from "@/components/home-batch-voice-section";
+import { HomeDashboardSection } from "@/components/home-dashboard-section";
 import { HomeLedgerSection } from "@/components/home-ledger-section";
 import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
@@ -125,6 +126,7 @@ export function HomePage() {
         <HomeVisualGuideSection />
         <HomeBatchVoiceSection />
         <HomeRemindersSection />
+        <HomeDashboardSection />
 
         {/* Closing CTA */}
         <section className="border-t border-border/70 py-14 sm:py-20">
