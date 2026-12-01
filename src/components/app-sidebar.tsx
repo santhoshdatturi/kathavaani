@@ -49,7 +49,7 @@ export function AppSidebar() {
       <SidebarHeader className="flex h-14 shrink-0 flex-row items-center gap-2 overflow-hidden border-b border-sidebar-border px-4 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 md:h-12 md:px-3">
         <Link
           to="/ledger"
-          aria-label="Khatha Vaani"
+          aria-label="Katha Vaani"
           className="flex min-w-0 items-center gap-2.5 text-sidebar-foreground md:gap-2"
         >
           <BrandLogo className="size-7 shrink-0 md:size-6" aria-hidden="true" />

@@ -10,7 +10,7 @@ export function BrandWordmark({ className, ...props }: HTMLAttributes<HTMLSpanEl
       )}
       {...props}
     >
-      Khatha <span className="text-primary">Vaani</span>
+      Katha <span className="text-primary">Vaani</span>
     </span>
   );
 }

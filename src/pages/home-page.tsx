@@ -12,6 +12,7 @@ import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroVoiceDemo } from "@/components/hero-voice-demo";
 import { HomeLedgerSection } from "@/components/home-ledger-section";
 import { HomeRemindersSection } from "@/components/home-reminders-section";
+import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
@@ -65,7 +66,7 @@ export function HomePage() {
               {/* Left column */}
               <div className="min-w-0 space-y-6 lg:col-span-6">
                 <div className="space-y-3.5">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+                  <p className="font-sans text-xs font-semibold uppercase tracking-widest text-primary">
                     Speak • Glance • Approve
                   </p>
 
@@ -74,7 +75,7 @@ export function HomePage() {
                   </h1>
 
                   <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-                    A voice-first khata app for customer credit and supplier payables. Speak
+                    A voice-first katha app for customer credit and supplier payables. Speak
                     naturally, check the entry, and tap save.
                   </p>
                 </div>
@@ -100,7 +101,7 @@ export function HomePage() {
                       size="lg"
                       className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
                     >
-                      <span>Start your free khata</span>
+                      <span>Start your free katha</span>
                       <ArrowRightIcon className="size-4" aria-hidden="true" />
                     </Button>
                   </Link>
@@ -120,13 +121,14 @@ export function HomePage() {
         </section>
 
         <HomeLedgerSection />
+        <HomeVisualGuideSection />
         <HomeRemindersSection />
 
         {/* Closing CTA */}
         <section className="border-t border-border/70 py-14 sm:py-20">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
             <h2 className="font-sans text-2xl font-bold tracking-tighter text-foreground sm:text-4xl">
-              Ready to run your khata by voice?
+              Ready to run your katha by voice?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Set up your shop in under a minute. Track customer credit, supplier payables, and
@@ -138,7 +140,7 @@ export function HomePage() {
                   size="lg"
                   className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
                 >
-                  <span>Start your free khata</span>
+                  <span>Start your free katha</span>
                   <ArrowRightIcon className="size-4" aria-hidden="true" />
                 </Button>
               </Link>
@@ -154,7 +156,7 @@ export function HomePage() {
             </div>
             <p className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheckIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Your voice notes and khata records stay private to your shop.</span>
+              <span>Your voice notes and katha records stay private to your shop.</span>
             </p>
           </div>
         </section>

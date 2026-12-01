@@ -9,7 +9,7 @@ interface PartyRowSample {
   id: string;
   name: string;
   avatarSrc: string;
-  lastActivity: string;
+  subtitle: string;
   balance: number;
 }
 
@@ -18,36 +18,36 @@ const CUSTOMER_ROWS: ReadonlyArray<PartyRowSample> = [
     id: "cust-1",
     name: "Ramesh Kumar",
     avatarSrc: "/demo/demo-customer.jpg",
-    lastActivity: "1 Dec, 9:41 am",
+    subtitle: "+91 98480 12345",
     balance: 1700,
   },
   {
     id: "cust-2",
     name: "Anita Devi",
     avatarSrc: "/demo/demo-customer-2.jpg",
-    lastActivity: "30 Nov, 6:20 pm",
+    subtitle: "Anita",
     balance: 3450,
   },
   {
     id: "cust-3",
     name: "Suresh Babu",
     avatarSrc: "/demo/demo-customer-3.jpg",
-    lastActivity: "29 Nov, 11:05 am",
-    balance: 1200,
+    subtitle: "+91 98481 22334",
+    balance: -450,
   },
   {
     id: "cust-4",
     name: "Kiran Reddy",
     avatarSrc: "/demo/demo-customer-4.jpg",
-    lastActivity: "28 Nov, 4:45 pm",
+    subtitle: "Kiran Kirana",
     balance: 950,
   },
   {
     id: "cust-5",
     name: "Lakshmi Rao",
     avatarSrc: "/demo/demo-customer-5.jpg",
-    lastActivity: "27 Nov, 10:15 am",
-    balance: 2150,
+    subtitle: "Lakshmi",
+    balance: -300,
   },
 ];
 
@@ -56,36 +56,36 @@ const SUPPLIER_ROWS: ReadonlyArray<PartyRowSample> = [
     id: "supp-1",
     name: "Balaji Traders",
     avatarSrc: "/demo/demo-supplier.jpg",
-    lastActivity: "1 Dec, 9:41 am",
+    subtitle: "+91 98490 54321",
     balance: 6400,
   },
   {
     id: "supp-2",
     name: "Sri Lakshmi Mills",
     avatarSrc: "/demo/demo-supplier-2.jpg",
-    lastActivity: "30 Nov, 4:10 pm",
+    subtitle: "Lakshmi Mills",
     balance: 4200,
   },
   {
     id: "supp-3",
     name: "Deccan Oil & Grains",
     avatarSrc: "/demo/demo-supplier-3.jpg",
-    lastActivity: "29 Nov, 2:30 pm",
-    balance: 3100,
+    subtitle: "+91 98492 77889",
+    balance: -1200,
   },
   {
     id: "supp-4",
     name: "Meena Distributors",
     avatarSrc: "/demo/demo-supplier-4.jpg",
-    lastActivity: "28 Nov, 12:15 pm",
+    subtitle: "Meena",
     balance: 1850,
   },
   {
     id: "supp-5",
     name: "Annapurna Spice Depot",
     avatarSrc: "/demo/demo-supplier-5.jpg",
-    lastActivity: "26 Nov, 5:50 pm",
-    balance: 2750,
+    subtitle: "Annapurna Depot",
+    balance: -800,
   },
 ];
 
@@ -93,7 +93,11 @@ export function HomeLedgerSection() {
   const [activeTab, setActiveTab] = useState<LedgerTab>("customer");
   const isSupplier = activeTab === "supplier";
   const rows = isSupplier ? SUPPLIER_ROWS : CUSTOMER_ROWS;
-  const totalBalance = rows.reduce((sum, row) => sum + row.balance, 0);
+  const dueTotal = rows.reduce((sum, row) => (row.balance > 0 ? sum + row.balance : sum), 0);
+  const advanceTotal = rows.reduce(
+    (sum, row) => (row.balance < 0 ? sum + Math.abs(row.balance) : sum),
+    0,
+  );
 
   return (
     <section className="border-t border-border/70 py-14 sm:py-20">
@@ -142,75 +146,109 @@ export function HomeLedgerSection() {
                   })}
                 </div>
 
-                <div className="text-right">
-                  <p className="font-sans text-[11px] font-medium text-muted-foreground">
-                    {isSupplier ? "You will give" : "You will get"}
-                  </p>
-                  <p
-                    className={cn(
-                      "inline-flex items-center gap-1 font-sans text-lg font-bold tracking-tight tabular-nums",
-                      isSupplier ? "text-destructive" : "text-primary",
-                    )}
-                  >
-                    {isSupplier ? (
-                      <ArrowUpRightIcon className="size-4" aria-hidden="true" />
-                    ) : (
-                      <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
-                    )}
-                    <span>{formatINR(totalBalance)}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="divide-y divide-border rounded-2xl border border-border bg-card px-4 text-card-foreground shadow-sm">
-                {rows.map((row) => (
-                  <div key={row.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={row.avatarSrc}
-                        alt={row.name}
-                        className="block aspect-square size-10 shrink-0 rounded-full border border-border object-cover"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate font-sans text-sm font-semibold text-foreground">
-                          {row.name}
-                        </p>
-                        <p className="truncate font-sans text-xs text-muted-foreground">
-                          {row.lastActivity}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span
+                <div className="flex items-center gap-4 text-right">
+                  <div>
+                    <p className="font-sans text-[11px] font-medium text-muted-foreground">
+                      {isSupplier ? "To pay" : "To collect"}
+                    </p>
+                    <p
                       className={cn(
-                        "inline-flex shrink-0 items-center gap-1 font-sans text-sm font-bold tabular-nums",
+                        "inline-flex items-center gap-1 font-sans text-base font-bold tracking-tight tabular-nums sm:text-lg",
                         isSupplier ? "text-destructive" : "text-primary",
                       )}
                     >
                       {isSupplier ? (
-                        <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                        <ArrowUpRightIcon className="size-4" aria-hidden="true" />
                       ) : (
-                        <ArrowDownLeftIcon className="size-3.5" aria-hidden="true" />
+                        <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
                       )}
-                      <span>{formatINR(row.balance)}</span>
-                    </span>
+                      <span>{formatINR(dueTotal)}</span>
+                    </p>
                   </div>
-                ))}
+
+                  <div className="border-l border-border pl-4">
+                    <p className="font-sans text-[11px] font-medium text-muted-foreground">
+                      Advances
+                    </p>
+                    <p className="inline-flex items-center gap-0.5 font-sans text-base font-bold tracking-tight tabular-nums text-foreground sm:text-lg">
+                      <span
+                        className={isSupplier ? "text-primary" : "text-destructive"}
+                        aria-hidden="true"
+                      >
+                        -
+                      </span>
+                      <span>{formatINR(advanceTotal)}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="divide-y divide-border rounded-2xl border border-border bg-card px-4 text-card-foreground shadow-sm">
+                {rows.map((row) => {
+                  const isPositive = row.balance > 0;
+                  const isNegative = row.balance < 0;
+
+                  return (
+                    <div key={row.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={row.avatarSrc}
+                          alt={row.name}
+                          className="block aspect-square size-10 shrink-0 rounded-full border border-border object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-sans text-sm font-semibold text-foreground">
+                            {row.name}
+                          </p>
+                          <p className="truncate font-sans text-xs text-muted-foreground">
+                            {row.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        {!isSupplier && isPositive && (
+                          <ArrowDownLeftIcon className="size-3.5 text-primary" aria-hidden="true" />
+                        )}
+                        {isSupplier && isPositive && (
+                          <ArrowUpRightIcon
+                            className="size-3.5 text-destructive"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {isNegative && (
+                          <span
+                            className={cn(
+                              "font-sans text-sm font-bold",
+                              isSupplier ? "text-primary" : "text-destructive",
+                            )}
+                            aria-hidden="true"
+                          >
+                            -
+                          </span>
+                        )}
+                        <span className="font-sans text-sm font-bold tabular-nums text-foreground">
+                          {formatINR(Math.abs(row.balance))}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Right column: concise explanation */}
           <div className="order-1 min-w-0 space-y-4 lg:order-2 lg:col-span-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-              Two-sided khata
+            <p className="font-sans text-xs font-semibold uppercase tracking-widest text-primary">
+              Two-sided katha
             </p>
             <h2 className="font-sans text-2xl font-bold tracking-tighter text-foreground sm:text-4xl">
               Customers and suppliers in one place.
             </h2>
             <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Keep customer credit you need to collect separate from supplier stock bills you owe,
-              with live totals always up to date.
+              Keep customer credit to collect separate from supplier bills to pay, including any
+              advance payments.
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# Khatha Vaani — Feature Roadmap (Frontend)
+# Katha Vaani — Feature Roadmap (Frontend)
 
 Implementation order: **Voice-First Vertical Slice**, built **one feature at a time**.
 

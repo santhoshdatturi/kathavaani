@@ -9,7 +9,7 @@ type ReminderTone = "polite" | "firm";
 const REMINDER_MESSAGES: Record<ReminderTone, string> = {
   polite:
     "Namaste Ramesh ji, a gentle reminder from Lakshmi Kirana. Your pending balance is ₹1,700. You can pay anytime using the UPI QR code.",
-  firm: "Namaste Ramesh ji, your khata balance of ₹1,700 at Lakshmi Kirana is due. Please clear the payment today using the UPI QR code.",
+  firm: "Namaste Ramesh ji, your katha balance of ₹1,700 at Lakshmi Kirana is due. Please clear the payment today using the UPI QR code.",
 };
 
 export function HomeRemindersSection() {
@@ -22,7 +22,7 @@ export function HomeRemindersSection() {
       upiId: "lakshmi.kirana@upi",
       shopName: "Lakshmi Kirana",
       amount: 1700,
-      note: "Khata due - Ramesh Kumar",
+      note: "Katha due - Ramesh Kumar",
     });
 
     generateUpiQrDataUrl(uri)
@@ -49,7 +49,7 @@ export function HomeRemindersSection() {
           {/* Left column */}
           <div className="min-w-0 space-y-5 lg:col-span-6">
             <div className="space-y-2.5">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
                 <BellRingIcon className="size-3.5" aria-hidden="true" />
                 <span>Collect faster</span>
               </p>

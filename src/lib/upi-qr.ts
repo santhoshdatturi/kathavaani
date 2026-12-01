@@ -69,7 +69,7 @@ export async function renderPaymentCardPngBlob(params: {
   ctx.fillStyle = "#111827";
   ctx.textAlign = "center";
   ctx.font = "700 32px system-ui, -apple-system, sans-serif";
-  ctx.fillText(params.shopName?.trim() || "Khatha Vaani Pay", width / 2, 86, width - 80);
+  ctx.fillText(params.shopName?.trim() || "Katha Vaani Pay", width / 2, 86, width - 80);
 
   // Customer & amount label
   ctx.fillStyle = "#6b7280";

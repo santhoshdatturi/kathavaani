@@ -81,7 +81,7 @@ export function PaymentReminderDialog({
           upiId: cleanUpiId,
           shopName: cleanShopName || undefined,
           amount: requestedAmount,
-          note: `Khata due - ${activeCustomer.name}`,
+          note: `Katha due - ${activeCustomer.name}`,
         })
       : null;
 

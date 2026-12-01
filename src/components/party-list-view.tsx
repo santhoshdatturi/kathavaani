@@ -174,7 +174,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                   ? "Try another name, alias, or phone number."
                   : isSupplier
                     ? "Add your first supplier to track stock credit and payments separately."
-                    : "Add your first customer to start tracking khata credit and payments."}
+                    : "Add your first customer to start tracking katha credit and payments."}
               </p>
             </div>
             {!searchQuery.trim() && (
