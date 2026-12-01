@@ -1,8 +1,17 @@
-import { ArrowRightIcon, CheckIcon, LanguagesIcon, MicIcon, ScaleIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  LanguagesIcon,
+  MicIcon,
+  ScaleIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import { Link } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroVoiceDemo } from "@/components/hero-voice-demo";
+import { HomeLedgerSection } from "@/components/home-ledger-section";
+import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
@@ -109,7 +118,59 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        <HomeLedgerSection />
+        <HomeRemindersSection />
+
+        {/* Closing CTA */}
+        <section className="border-t border-border/70 py-14 sm:py-20">
+          <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+            <h2 className="font-sans text-2xl font-bold tracking-tighter text-foreground sm:text-4xl">
+              Ready to run your khata by voice?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Set up your shop in under a minute. Track customer credit, supplier payables, and
+              payments without writing a single line.
+            </p>
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link to="/sign-up" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
+                >
+                  <span>Start your free khata</span>
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Button>
+              </Link>
+              <Link to="/sign-in" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="min-h-12 w-full rounded-xl px-6 text-base font-semibold sm:w-auto"
+                >
+                  Sign in
+                </Button>
+              </Link>
+            </div>
+            <p className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheckIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>Your voice notes and khata records stay private to your shop.</span>
+            </p>
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-border py-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+          <Link to="/" className="flex items-center gap-2">
+            <BrandLogo className="size-5 shrink-0" aria-hidden="true" />
+            <BrandWordmark />
+          </Link>
+          <p className="font-sans text-xs text-muted-foreground">
+            Voice-first credit ledger for your shop.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
