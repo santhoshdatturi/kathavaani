@@ -380,8 +380,9 @@ export function HeroVoiceDemo() {
                   <span className="block text-xs font-medium text-foreground">
                     Amount in rupees <span aria-hidden="true">*</span>
                   </span>
-                  <div className="flex min-h-10 items-center rounded-xl border border-input bg-background px-3 font-sans text-base font-bold tabular-nums text-foreground">
-                    {scenario.amount}
+                  <div className="flex min-h-10 items-center gap-1 rounded-xl border border-input bg-background px-3 font-sans text-base font-bold tabular-nums text-foreground">
+                    <span aria-hidden="true">₹</span>
+                    <span>{scenario.amount}</span>
                   </div>
                 </div>
 

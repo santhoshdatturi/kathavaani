@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { CustomerAvatar } from "@/components/customer-avatar";
+import { RupeeAmountInput } from "@/components/rupee-amount-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { formatINR } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/toast";
 import {
@@ -357,26 +357,18 @@ export function PaymentReminderDialog({
                     Leave blank for any amount
                   </span>
                 </div>
-                <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-sans text-sm font-bold text-muted-foreground">
-                    ₹
-                  </span>
-                  <Input
-                    id={amountInputId}
-                    type="text"
-                    inputMode="decimal"
-                    value={qrAmountInput}
-                    placeholder="Any amount"
-                    className="h-10 pr-3 pl-7 font-sans text-sm font-bold tabular-nums"
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setQrAmounts((prev) => ({
-                        ...prev,
-                        [activeCustomer.id]: val,
-                      }));
-                    }}
-                  />
-                </div>
+                <RupeeAmountInput
+                  id={amountInputId}
+                  value={qrAmountInput}
+                  placeholder="Any amount"
+                  className="h-10 pr-3 pl-7"
+                  onValueChange={(val) => {
+                    setQrAmounts((prev) => ({
+                      ...prev,
+                      [activeCustomer.id]: val,
+                    }));
+                  }}
+                />
               </div>
             )}
 

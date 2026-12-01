@@ -10,9 +10,10 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { CustomerAvatar } from "@/components/customer-avatar";
+import { RupeeAmountInput } from "@/components/rupee-amount-input";
 import { Button } from "@/components/ui/button";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
 import { useApi } from "@/hooks/use-api";
@@ -118,15 +119,16 @@ export function TransactionFormDialog({
       : 0;
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionFormSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
     defaultValues: {
-      amount: initialAmount,
+      amount: initialAmount.replace(/,/g, ""),
       note: "",
     },
   });
@@ -142,7 +144,7 @@ export function TransactionFormDialog({
     }
     if (open && !dialog.open) {
       reset({
-        amount: initialAmount,
+        amount: initialAmount.replace(/,/g, ""),
         note: "",
       });
       setIdempotencyKey(crypto.randomUUID());
@@ -303,17 +305,26 @@ export function TransactionFormDialog({
           <label htmlFor={amountId} className="block text-sm font-medium text-foreground">
             Amount in rupees <span aria-hidden="true">*</span>
           </label>
-          <input
-            id={amountId}
-            type="text"
-            inputMode="decimal"
-            autoFocus
-            enterKeyHint="next"
-            aria-invalid={errors.amount ? "true" : "false"}
-            aria-describedby={errors.amount ? amountErrorId : undefined}
-            {...register("amount")}
-            placeholder="200"
-            className="min-h-12 w-full rounded-xl border border-input bg-background px-3.5 font-sans text-lg font-bold tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive"
+          <Controller
+            name="amount"
+            control={control}
+            render={({ field }) => (
+              <RupeeAmountInput
+                id={amountId}
+                name={field.name}
+                ref={field.ref}
+                autoFocus
+                enterKeyHint="next"
+                aria-invalid={errors.amount ? "true" : "false"}
+                aria-describedby={errors.amount ? amountErrorId : undefined}
+                value={field.value}
+                onBlur={field.onBlur}
+                onValueChange={field.onChange}
+                placeholder="200"
+                symbolClassName="left-3.5 text-lg"
+                className="min-h-12 pr-3.5 pl-8 text-lg"
+              />
+            )}
           />
           {errors.amount && (
             <p id={amountErrorId} className="text-xs text-destructive">

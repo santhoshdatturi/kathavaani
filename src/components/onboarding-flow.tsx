@@ -438,7 +438,10 @@ export function OnboardingFlow({
                 Saving
               </>
             ) : (
-              "Save & Continue"
+              <>
+                <CheckIcon className="mr-2 size-4" aria-hidden="true" />
+                Save & Continue
+              </>
             )}
           </Button>
         </div>

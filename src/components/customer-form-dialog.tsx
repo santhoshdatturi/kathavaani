@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import {
   CameraIcon,
+  CheckIcon,
   Loader2Icon,
   MicIcon,
   PlusIcon,
@@ -666,7 +667,7 @@ export function CustomerFormDialog({
                 <Button
                   type="submit"
                   disabled={isSubmitting || isUploadingPhoto || voiceFillMutation.isPending}
-                  className="min-h-11 rounded-xl font-semibold"
+                  className="min-h-11 gap-1.5 rounded-xl font-semibold"
                 >
                   {isSubmitting ? (
                     <>
@@ -674,7 +675,10 @@ export function CustomerFormDialog({
                       <span>Saving</span>
                     </>
                   ) : isEditing ? (
-                    "Save changes"
+                    <>
+                      <CheckIcon className="size-4" aria-hidden="true" />
+                      <span>Save changes</span>
+                    </>
                   ) : isSupplier ? (
                     "Add supplier"
                   ) : (
