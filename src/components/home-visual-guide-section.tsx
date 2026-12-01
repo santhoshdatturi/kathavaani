@@ -2,6 +2,7 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   BellRingIcon,
+  EyeIcon,
   PhoneIcon,
   PlayIcon,
   ReceiptTextIcon,
@@ -169,14 +170,15 @@ export function HomeVisualGuideSection() {
     <section className="border-t border-border/70 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl space-y-2.5">
-          <p className="font-sans text-xs font-semibold uppercase tracking-widest text-primary">
-            Visual guide
+          <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
+            <EyeIcon className="size-3.5" aria-hidden="true" />
+            <span>Understand at a glance</span>
           </p>
           <h2 className="font-sans text-2xl font-bold tracking-tighter text-foreground sm:text-4xl">
-            Read any customer or supplier page at a glance.
+            Understand every account without reading a word.
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Each arrow and minus sign has one clear meaning for customers and suppliers.
+            Profile photos, directional arrows, and colors show who owes what at a glance.
           </p>
         </div>
 

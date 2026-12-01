@@ -10,6 +10,7 @@ import { Link } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroVoiceDemo } from "@/components/hero-voice-demo";
+import { HomeBatchVoiceSection } from "@/components/home-batch-voice-section";
 import { HomeLedgerSection } from "@/components/home-ledger-section";
 import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
@@ -122,6 +123,7 @@ export function HomePage() {
 
         <HomeLedgerSection />
         <HomeVisualGuideSection />
+        <HomeBatchVoiceSection />
         <HomeRemindersSection />
 
         {/* Closing CTA */}
