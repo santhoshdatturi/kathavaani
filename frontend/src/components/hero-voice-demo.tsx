@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -14,6 +14,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,7 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
     partyName: "Ramesh Kumar",
     phone: "+91 98480 12345",
     avatarSrc: "/demo/demo-customer.jpg",
-    spokenPhrase: "Ramesh took 500 on credit",
+    spokenPhrase: "Ramesh bought groceries for 500",
     dialogTitle: "Add credit",
     amount: "500",
     updatedBalance: 1700,
@@ -110,7 +111,7 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
     partyName: "Balaji Traders",
     phone: "+91 98490 54321",
     avatarSrc: "/demo/demo-supplier.jpg",
-    spokenPhrase: "Took 2,400 stock on credit from Balaji Traders",
+    spokenPhrase: "Took 2,400 rice and oil stock from Balaji Traders",
     dialogTitle: "Add credit owed",
     amount: "2,400",
     updatedBalance: 6400,
@@ -179,38 +180,16 @@ export function HeroVoiceDemo() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
+  const containerRef = useRef<HTMLDivElement>(null);
   const scenario = DEMO_SCENARIOS[scenarioKey];
   const isSupplier = scenario.key === "supplier";
   const spokenWords = scenario.spokenPhrase.split(" ");
 
-  // Spacebar toggles Play/Pause anywhere on the home page outside inputs/controls
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.code !== "Space" || event.repeat) {
-        return;
-      }
-      const target = event.target;
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (
-          tag === "INPUT" ||
-          tag === "TEXTAREA" ||
-          tag === "SELECT" ||
-          tag === "BUTTON" ||
-          tag === "A" ||
-          target.isContentEditable ||
-          target.getAttribute("role") === "tab"
-        ) {
-          return;
-        }
-      }
-      event.preventDefault();
-      setIsPaused((prev) => !prev);
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+  const togglePaused = useCallback(() => {
+    setIsPaused((prev) => !prev);
   }, []);
+
+  useSpacebarToggle(containerRef, togglePaused);
 
   // Advance through Speak -> Analyze -> Glance -> Auto-save -> Updated Party Balance
   useEffect(() => {
@@ -285,7 +264,7 @@ export function HeroVoiceDemo() {
   const PartyIcon = isSupplier ? TruckIcon : UsersIcon;
 
   return (
-    <div className="w-full space-y-4">
+    <div ref={containerRef} data-space-demo className="w-full space-y-4">
       {/* Top control bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
