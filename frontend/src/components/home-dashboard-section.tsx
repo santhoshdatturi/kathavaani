@@ -177,7 +177,7 @@ export function HomeDashboardSection() {
           </div>
         </div>
 
-        <div className="mt-8 space-y-4 rounded-2xl bg-muted/35 p-4 sm:p-6">
+        <div className="-mx-4 mt-8 space-y-4 rounded-none bg-muted/35 px-4 py-4 sm:mx-0 sm:rounded-2xl sm:p-6">
           {/* Top 4 summary cards matching DashboardPage */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xs">

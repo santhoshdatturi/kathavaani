@@ -4,11 +4,11 @@ import {
   BellRingIcon,
   EyeIcon,
   PhoneIcon,
-  PlayIcon,
   ReceiptTextIcon,
   TruckIcon,
   UsersIcon,
 } from "lucide-react";
+import { DemoVoiceNotePill } from "@/components/home-demo-primitives";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -43,8 +43,6 @@ interface VisualGuideParty {
   entries: ReadonlyArray<GuideEntry>;
   legend: ReadonlyArray<GuideLegendItem>;
 }
-
-const NOTE_WAVE_BARS = [0.35, 0.7, 0.5, 0.9, 0.65, 0.85, 0.45, 0.75, 0.55, 0.8, 0.4] as const;
 
 const GUIDE_PARTIES: ReadonlyArray<VisualGuideParty> = [
   {
@@ -189,7 +187,10 @@ export function HomeVisualGuideSection() {
             const PartyIcon = isSupplier ? TruckIcon : UsersIcon;
 
             return (
-              <div key={party.kind} className="space-y-3 rounded-2xl bg-muted/35 p-4 sm:p-5">
+              <div
+                key={party.kind}
+                className="-mx-4 space-y-3 rounded-none bg-muted/35 px-4 py-4 sm:mx-0 sm:rounded-2xl sm:p-5"
+              >
                 {/* Party header card matching /party/:id */}
                 <div className="rounded-2xl border border-border bg-card px-4 py-3.5 text-card-foreground shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -311,29 +312,10 @@ export function HomeVisualGuideSection() {
                               </p>
                             )}
                             {entry.hasVoiceNote && (
-                              <div className="mt-1.5 flex w-44 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
-                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                  <PlayIcon
-                                    className="ml-0.5 size-2.5 fill-current"
-                                    aria-hidden="true"
-                                  />
-                                </span>
-                                <div
-                                  className="flex min-w-0 flex-1 items-center gap-[2px]"
-                                  aria-hidden="true"
-                                >
-                                  {NOTE_WAVE_BARS.map((weight, idx) => (
-                                    <span
-                                      key={idx}
-                                      style={{ height: `${Math.round(weight * 12)}px` }}
-                                      className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
-                                    />
-                                  ))}
-                                </div>
-                                <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
-                                  {entry.voiceDuration ?? "0:03"}
-                                </span>
-                              </div>
+                              <DemoVoiceNotePill
+                                duration={entry.voiceDuration}
+                                className="mt-1.5"
+                              />
                             )}
                           </div>
                         </div>
