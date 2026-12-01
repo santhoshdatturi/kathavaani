@@ -16,6 +16,7 @@ import {
   DemoVoiceButton,
   DemoVoiceNotePill,
 } from "@/components/home-demo-primitives";
+import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -176,6 +177,8 @@ export function HeroVoiceDemo() {
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef);
+  const isEffectivelyPaused = isPaused || !isInView;
   const scenario = DEMO_SCENARIOS[scenarioKey];
   const isSupplier = scenario.key === "supplier";
   const spokenWords = scenario.spokenPhrase.split(" ");
@@ -188,7 +191,7 @@ export function HeroVoiceDemo() {
 
   // Advance through Speak -> Analyze -> Glance -> Auto-save -> Updated Party Balance
   useEffect(() => {
-    if (isPaused) {
+    if (isEffectivelyPaused) {
       return;
     }
 
@@ -215,11 +218,11 @@ export function HeroVoiceDemo() {
     }, STEP_DURATIONS_MS[step]);
 
     return () => window.clearTimeout(timeout);
-  }, [step, isPaused, scenarioKey, spokenWords.length]);
+  }, [step, isEffectivelyPaused, scenarioKey, spokenWords.length]);
 
   // Animate the 0:00 -> 0:03 timer, word-by-word transcript, and waveform bars while recording
   useEffect(() => {
-    if (step !== "recording" || isPaused) {
+    if (step !== "recording" || isEffectivelyPaused) {
       return;
     }
 
@@ -241,7 +244,7 @@ export function HeroVoiceDemo() {
       window.clearInterval(wordInterval);
       window.clearInterval(waveInterval);
     };
-  }, [step, isPaused, spokenWords.length]);
+  }, [step, isEffectivelyPaused, spokenWords.length]);
 
   function handleSelectScenario(nextKey: DemoScenarioKey) {
     setScenarioKey(nextKey);

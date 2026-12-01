@@ -14,6 +14,7 @@ import {
   DemoVoiceButton,
   DemoVoiceNotePill,
 } from "@/components/home-demo-primitives";
+import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,7 @@ const STEP_DURATIONS_MS: Record<BatchDemoStep, number> = {
 
 export function HomeBatchVoiceSection() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(stageRef);
   const [step, setStep] = useState<BatchDemoStep>("recording");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [visibleWordCount, setVisibleWordCount] = useState(1);
@@ -89,6 +91,7 @@ export function HomeBatchVoiceSection() {
     }
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
+  const isEffectivelyPaused = isPaused || !isInView;
 
   const togglePaused = useCallback(() => {
     setIsPaused((prev) => !prev);
@@ -97,7 +100,7 @@ export function HomeBatchVoiceSection() {
   useSpacebarToggle(stageRef, togglePaused);
 
   useEffect(() => {
-    if (isPaused) {
+    if (isEffectivelyPaused) {
       return;
     }
 
@@ -123,10 +126,10 @@ export function HomeBatchVoiceSection() {
     }, STEP_DURATIONS_MS[step]);
 
     return () => window.clearTimeout(timeout);
-  }, [step, isPaused]);
+  }, [step, isEffectivelyPaused]);
 
   useEffect(() => {
-    if (step !== "recording" || isPaused) {
+    if (step !== "recording" || isEffectivelyPaused) {
       return;
     }
 
@@ -148,7 +151,7 @@ export function HomeBatchVoiceSection() {
       window.clearInterval(wordInterval);
       window.clearInterval(waveInterval);
     };
-  }, [step, isPaused]);
+  }, [step, isEffectivelyPaused]);
 
   const isModalVisible = step === "modal" || step === "saving";
   const isSaving = step === "saving";

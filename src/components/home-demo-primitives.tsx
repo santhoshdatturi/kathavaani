@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Loader2Icon, MicIcon, PauseIcon, PlayIcon, SquareIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -87,29 +88,81 @@ export function DemoVoiceNotePill({
   duration?: string;
   className?: string;
 }) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    const stepMs = 80;
+    const totalMs = 3000;
+    const interval = window.setInterval(() => {
+      setProgress((prev) => {
+        const next = prev + stepMs / totalMs;
+        if (next >= 1) {
+          setIsPlaying(false);
+          return 0;
+        }
+        return next;
+      });
+    }, stepMs);
+
+    return () => window.clearInterval(interval);
+  }, [isPlaying]);
+
+  const elapsedSeconds = Math.round(progress * 3);
+  const displayTime = isPlaying ? formatTimer(elapsedSeconds) : duration;
+
   return (
-    <div
+    <button
+      type="button"
+      aria-label={isPlaying ? "Pause sample voice note" : "Play sample voice note"}
+      onClick={(event) => {
+        if (event.detail > 0) {
+          event.currentTarget.blur();
+        }
+        if (isPlaying) {
+          setIsPlaying(false);
+          setProgress(0);
+        } else {
+          setProgress(0);
+          setIsPlaying(true);
+        }
+      }}
       className={cn(
-        "flex w-44 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1",
+        "flex w-44 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1 text-left transition-colors hover:bg-muted",
         className,
       )}
     >
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <PlayIcon className="ml-0.5 size-2.5 fill-current" aria-hidden="true" />
+        {isPlaying ? (
+          <PauseIcon className="size-2.5 fill-current" aria-hidden="true" />
+        ) : (
+          <PlayIcon className="ml-0.5 size-2.5 fill-current" aria-hidden="true" />
+        )}
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-[2px]" aria-hidden="true">
-        {NOTE_WAVE_BARS.map((weight, idx) => (
-          <span
-            key={idx}
-            style={{ height: `${Math.round(weight * 12)}px` }}
-            className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
-          />
-        ))}
+        {NOTE_WAVE_BARS.map((weight, idx) => {
+          const barThreshold = (idx + 1) / NOTE_WAVE_BARS.length;
+          const isFilled = isPlaying && progress >= barThreshold;
+          return (
+            <span
+              key={idx}
+              style={{ height: `${Math.round(weight * 12)}px` }}
+              className={cn(
+                "w-0.5 flex-1 rounded-full transition-colors",
+                isFilled ? "bg-primary" : "bg-muted-foreground/35",
+              )}
+            />
+          );
+        })}
       </div>
       <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
-        {duration}
+        {displayTime}
       </span>
-    </div>
+    </button>
   );
 }
 

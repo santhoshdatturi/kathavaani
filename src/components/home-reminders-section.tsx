@@ -14,6 +14,7 @@ import {
   DemoVoiceButton,
 } from "@/components/home-demo-primitives";
 import { Input } from "@/components/ui/input";
+import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { buildUpiPaymentUri, generateUpiQrDataUrl } from "@/lib/upi-qr";
@@ -71,6 +72,7 @@ const STEP_DURATIONS_MS: Record<ReminderDemoStep, number> = {
 
 export function HomeRemindersSection() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(stageRef);
   const amountInputId = useId();
   const [scenarioKey, setScenarioKey] = useState<ReminderScenarioKey>("partial");
   const [step, setStep] = useState<ReminderDemoStep>("recording");
@@ -88,6 +90,7 @@ export function HomeRemindersSection() {
     }
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
+  const isEffectivelyPaused = isPaused || !isInView;
 
   const scenario = REMINDER_SCENARIOS[scenarioKey];
   const spokenWords = scenario.spokenPhrase.split(" ");
@@ -133,7 +136,7 @@ export function HomeRemindersSection() {
   }, [scenario.upiId, scenario.shopName, scenario.customerName, requestedAmount]);
 
   useEffect(() => {
-    if (isPaused) {
+    if (isEffectivelyPaused) {
       return;
     }
 
@@ -156,10 +159,10 @@ export function HomeRemindersSection() {
     }, STEP_DURATIONS_MS[step]);
 
     return () => window.clearTimeout(timeout);
-  }, [step, isPaused, scenarioKey, spokenWords.length]);
+  }, [step, isEffectivelyPaused, scenarioKey, spokenWords.length]);
 
   useEffect(() => {
-    if (step !== "recording" || isPaused) {
+    if (step !== "recording" || isEffectivelyPaused) {
       return;
     }
 
@@ -181,7 +184,7 @@ export function HomeRemindersSection() {
       window.clearInterval(wordInterval);
       window.clearInterval(waveInterval);
     };
-  }, [step, isPaused, spokenWords.length]);
+  }, [step, isEffectivelyPaused, spokenWords.length]);
 
   function handleSelectScenario(nextKey: ReminderScenarioKey) {
     setScenarioKey(nextKey);
