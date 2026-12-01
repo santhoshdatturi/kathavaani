@@ -17,6 +17,7 @@ import {
   DemoVoiceButton,
   DemoVoiceNotePill,
 } from "@/components/home-demo-primitives";
+import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,7 @@ const STEP_DURATIONS_MS: Record<DisambigStep, number> = {
 
 export function HomeDisambiguationSection() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(stageRef);
   const [tab, setTab] = useState<DisambigTab>("search");
   const [step, setStep] = useState<DisambigStep>("recording");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -51,6 +53,7 @@ export function HomeDisambiguationSection() {
     }
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
+  const isEffectivelyPaused = isPaused || !isInView;
 
   const spokenPhrase = SPOKEN_PHRASES[tab];
   const spokenWords = spokenPhrase.split(" ");
@@ -62,7 +65,7 @@ export function HomeDisambiguationSection() {
   useSpacebarToggle(stageRef, togglePaused);
 
   useEffect(() => {
-    if (isPaused) {
+    if (isEffectivelyPaused) {
       return;
     }
 
@@ -89,10 +92,10 @@ export function HomeDisambiguationSection() {
     }, STEP_DURATIONS_MS[step]);
 
     return () => window.clearTimeout(timeout);
-  }, [step, isPaused, tab, spokenWords.length]);
+  }, [step, isEffectivelyPaused, tab, spokenWords.length]);
 
   useEffect(() => {
-    if (step !== "recording" || isPaused) {
+    if (step !== "recording" || isEffectivelyPaused) {
       return;
     }
 
@@ -114,7 +117,7 @@ export function HomeDisambiguationSection() {
       window.clearInterval(wordInterval);
       window.clearInterval(waveInterval);
     };
-  }, [step, isPaused, spokenWords.length]);
+  }, [step, isEffectivelyPaused, spokenWords.length]);
 
   function handleSelectTab(nextTab: DisambigTab) {
     setTab(nextTab);

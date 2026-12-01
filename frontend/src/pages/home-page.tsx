@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRightIcon,
+  BarChart3Icon,
+  BellRingIcon,
   CheckIcon,
+  EyeIcon,
+  HistoryIcon,
   LanguagesIcon,
+  LayersIcon,
   MenuIcon,
   MicIcon,
   ScaleIcon,
@@ -23,14 +28,15 @@ import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#ledger", label: "Katha" },
-  { href: "#visual-guide", label: "Visual guide" },
-  { href: "#batch-voice", label: "Batch" },
-  { href: "#reminders", label: "QR reminders" },
-  { href: "#dashboard", label: "Overview" },
-  { href: "#history", label: "History" },
+  { id: "ledger", href: "#ledger", label: "Katha", icon: ScaleIcon },
+  { id: "visual-guide", href: "#visual-guide", label: "Visual guide", icon: EyeIcon },
+  { id: "batch-voice", href: "#batch-voice", label: "Batch", icon: LayersIcon },
+  { id: "reminders", href: "#reminders", label: "QR reminders", icon: BellRingIcon },
+  { id: "dashboard", href: "#dashboard", label: "Overview", icon: BarChart3Icon },
+  { id: "history", href: "#history", label: "History", icon: HistoryIcon },
 ] as const;
 
 const HERO_POINTS = [
@@ -50,26 +56,82 @@ const HERO_POINTS = [
 
 export function HomePage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string>("");
+
+  // Highlight whichever section is currently centered in the viewport
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSectionId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0 },
+    );
+
+    for (const item of NAV_LINKS) {
+      const el = document.getElementById(item.id);
+      if (el) {
+        observer.observe(el);
+      }
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Close mobile menu on Escape
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      return;
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-2">
+          <Link
+            to="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex min-w-0 items-center gap-2"
+          >
             <BrandLogo className="size-6 shrink-0" aria-hidden="true" />
             <BrandWordmark />
           </Link>
 
-          <nav aria-label="Home sections" className="hidden items-center gap-5 md:flex">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="font-sans text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav aria-label="Home sections" className="hidden items-center gap-4 lg:gap-5 md:flex">
+            {NAV_LINKS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSectionId === item.id;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 font-sans text-sm transition-colors",
+                    isActive
+                      ? "font-semibold text-primary"
+                      : "font-medium text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -81,12 +143,12 @@ export function HomePage() {
             </Link>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="icon"
               aria-expanded={isMobileMenuOpen}
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="size-11 md:hidden"
+              className="size-11 rounded-xl md:hidden"
             >
               {isMobileMenuOpen ? (
                 <XIcon className="size-5" aria-hidden="true" />
@@ -100,19 +162,44 @@ export function HomePage() {
         {isMobileMenuOpen && (
           <nav
             aria-label="Mobile sections"
-            className="border-t border-border bg-background px-4 py-3 md:hidden"
+            className="border-t border-border bg-background px-4 pt-3 pb-4 shadow-lg md:hidden"
           >
-            <div className="grid grid-cols-2 gap-2">
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
-                  {item.label}
-                </a>
-              ))}
+            <div className="space-y-1">
+              {NAV_LINKS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSectionId === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-xl px-3 font-sans text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-primary/10 font-semibold text-primary"
+                        : "text-foreground hover:bg-muted/60",
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "size-4 shrink-0",
+                        isActive ? "text-primary" : "text-muted-foreground",
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 border-t border-border pt-3">
+              <Link to="/sign-up" onClick={() => setIsMobileMenuOpen(false)} className="block">
+                <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl font-semibold">
+                  <span>Start your free katha</span>
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Button>
+              </Link>
             </div>
           </nav>
         )}
