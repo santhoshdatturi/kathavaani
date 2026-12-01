@@ -525,13 +525,23 @@ export function HomeDisambiguationSection() {
                               </p>
                               <p
                                 className={cn(
-                                  "font-sans text-[11px]",
+                                  "flex items-center gap-1 font-sans text-[11px]",
                                   step === "conflict"
                                     ? "font-medium text-warning"
-                                    : "text-muted-foreground",
+                                    : "font-semibold text-foreground tabular-nums",
                                 )}
                               >
-                                {step === "conflict" ? "Select customer below" : "Bal ₹1,200"}
+                                {step === "conflict" ? (
+                                  "Select customer below"
+                                ) : (
+                                  <>
+                                    <ArrowDownLeftIcon
+                                      className="size-3 shrink-0 text-primary"
+                                      aria-hidden="true"
+                                    />
+                                    <span>₹1,200</span>
+                                  </>
+                                )}
                               </p>
                             </div>
                           </div>
@@ -543,8 +553,9 @@ export function HomeDisambiguationSection() {
                             >
                               <ArrowUpRightIcon className="size-3.5" />
                             </span>
-                            <span className="inline-flex h-8 w-16 items-center justify-end rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
-                              ₹500
+                            <span className="inline-flex h-8 w-16 items-center justify-start gap-1 rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
+                              <span aria-hidden="true">₹</span>
+                              <span>500</span>
                             </span>
                           </div>
                         </div>
@@ -583,8 +594,12 @@ export function HomeDisambiguationSection() {
                             <p className="truncate font-sans text-xs font-semibold text-foreground">
                               Anita Devi
                             </p>
-                            <p className="font-sans text-[11px] text-muted-foreground">
-                              Bal ₹3,450
+                            <p className="flex items-center gap-1 font-sans text-[11px] font-semibold text-foreground tabular-nums">
+                              <ArrowDownLeftIcon
+                                className="size-3 shrink-0 text-primary"
+                                aria-hidden="true"
+                              />
+                              <span>₹3,450</span>
                             </p>
                           </div>
                         </div>
@@ -595,8 +610,9 @@ export function HomeDisambiguationSection() {
                           >
                             <ArrowDownLeftIcon className="size-3.5" />
                           </span>
-                          <span className="inline-flex h-8 w-16 items-center justify-end rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
-                            ₹400
+                          <span className="inline-flex h-8 w-16 items-center justify-start gap-1 rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
+                            <span aria-hidden="true">₹</span>
+                            <span>400</span>
                           </span>
                         </div>
                       </div>

@@ -16,7 +16,7 @@ import {
 } from "@/components/home-demo-primitives";
 import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
-import { formatINR } from "@/lib/format";
+import { formatIndianAmountInput, formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type BatchDemoStep = "idle" | "recording" | "analyzing" | "modal" | "saving" | "saved";
@@ -272,11 +272,12 @@ export function HomeBatchVoiceSection() {
                               <p className="truncate font-sans text-xs font-semibold text-foreground">
                                 {entry.name}
                               </p>
-                              <p className="truncate font-sans text-[11px] text-muted-foreground">
-                                Bal{" "}
-                                <span className="font-semibold text-foreground tabular-nums">
-                                  {formatINR(entry.previousBalance)}
-                                </span>
+                              <p className="flex items-center gap-1 truncate font-sans text-[11px] font-semibold text-foreground tabular-nums">
+                                <ArrowDownLeftIcon
+                                  className="size-3 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                                <span>{formatINR(entry.previousBalance)}</span>
                               </p>
                             </div>
                           </div>
@@ -297,8 +298,9 @@ export function HomeBatchVoiceSection() {
                                 <ArrowDownLeftIcon className="size-3.5" />
                               )}
                             </span>
-                            <span className="inline-flex h-8 w-16 items-center justify-end rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
-                              ₹{entry.amount}
+                            <span className="inline-flex h-8 w-20 items-center justify-start gap-1 rounded-lg border border-input bg-card px-2 font-sans text-xs font-bold tabular-nums text-foreground">
+                              <span aria-hidden="true">₹</span>
+                              <span>{formatIndianAmountInput(String(entry.amount))}</span>
                             </span>
                           </div>
                         </div>

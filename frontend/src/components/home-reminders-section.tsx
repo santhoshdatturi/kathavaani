@@ -13,7 +13,7 @@ import {
   DemoSpokenPhrase,
   DemoVoiceButton,
 } from "@/components/home-demo-primitives";
-import { Input } from "@/components/ui/input";
+import { RupeeAmountInput } from "@/components/rupee-amount-input";
 import { useInView } from "@/hooks/use-in-view";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
@@ -375,27 +375,20 @@ export function HomeRemindersSection() {
                             Leave blank for any amount
                           </span>
                         </div>
-                        <div className="relative">
-                          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-sans text-xs font-bold text-muted-foreground">
-                            ₹
-                          </span>
-                          <Input
-                            id={amountInputId}
-                            type="text"
-                            inputMode="decimal"
-                            value={qrAmountInput}
-                            placeholder="Any amount"
-                            onFocus={() => setIsPaused(true)}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setQrAmounts((prev) => ({
-                                ...prev,
-                                [scenarioKey]: val,
-                              }));
-                            }}
-                            className="h-9 pr-3 pl-7 font-sans text-sm font-bold tabular-nums"
-                          />
-                        </div>
+                        <RupeeAmountInput
+                          id={amountInputId}
+                          value={qrAmountInput}
+                          placeholder="Any amount"
+                          symbolClassName="text-xs"
+                          onFocus={() => setIsPaused(true)}
+                          onValueChange={(val) => {
+                            setQrAmounts((prev) => ({
+                              ...prev,
+                              [scenarioKey]: val,
+                            }));
+                          }}
+                          className="h-9 pr-3 pl-7"
+                        />
                       </div>
 
                       {/* QR card */}

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +28,6 @@ export function ThemeToggle() {
   }, [theme]);
 
   const ActiveIcon = resolvedTheme === "dark" ? MoonIcon : SunIcon;
-  const systemHint = resolvedTheme === "dark" ? "Dark" : "Light";
 
   return (
     <DropdownMenu>
@@ -52,18 +51,18 @@ export function ThemeToggle() {
             <DropdownMenuItem
               key={option.value}
               onClick={() => setTheme(option.value)}
-              className="flex items-center justify-between gap-2"
+              className={
+                isSelected
+                  ? "flex items-center justify-between gap-2 bg-accent/60 font-medium text-accent-foreground"
+                  : "flex items-center justify-between gap-2"
+              }
             >
               <span className="flex items-center gap-2">
                 <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                <span>
-                  {option.value === "system" ? `${option.label} (${systemHint})` : option.label}
-                </span>
+                <span>{option.label}</span>
               </span>
               {isSelected ? (
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Active
-                </span>
+                <CheckIcon className="size-3.5 text-primary" aria-hidden="true" />
               ) : null}
             </DropdownMenuItem>
           );

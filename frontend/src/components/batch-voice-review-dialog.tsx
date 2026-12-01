@@ -4,6 +4,7 @@ import {
   AlertCircleIcon,
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  CheckIcon,
   Loader2Icon,
   TruckIcon,
   UsersIcon,
@@ -11,8 +12,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { CustomerAvatar } from "@/components/customer-avatar";
+import { RupeeAmountInput } from "@/components/rupee-amount-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
 import { useApi } from "@/hooks/use-api";
 import { CUSTOMERS_QUERY_KEY } from "@/hooks/use-customers";
@@ -378,13 +379,50 @@ export function BatchVoiceReviewDialog({
                               </button>
                             )}
                           </div>
-                          <p className="truncate text-xs text-muted-foreground">
-                            Bal:{" "}
-                            <span className="font-sans font-bold text-foreground tabular-nums">
-                              {formatINR(
-                                Number.parseFloat(row.selectedParty.outstanding_balance) || 0,
-                              )}
-                            </span>
+                          <p className="flex items-center gap-1 truncate text-xs">
+                            {(() => {
+                              const parsedBalance = Number.parseFloat(
+                                row.selectedParty.outstanding_balance,
+                              );
+                              const balanceNum = Number.isFinite(parsedBalance) ? parsedBalance : 0;
+                              const isPositive = balanceNum > 0;
+                              const isNegative = balanceNum < 0;
+                              return (
+                                <>
+                                  {!isSupplierBatch && isPositive && (
+                                    <ArrowDownLeftIcon
+                                      className="size-3.5 shrink-0 text-primary"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  {isSupplierBatch && isPositive && (
+                                    <ArrowUpRightIcon
+                                      className="size-3.5 shrink-0 text-destructive"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  {isNegative && (
+                                    <span
+                                      className={`font-sans font-bold ${
+                                        isSupplierBatch ? "text-primary" : "text-destructive"
+                                      }`}
+                                      aria-hidden="true"
+                                    >
+                                      -
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`font-sans font-bold tabular-nums ${
+                                      isPositive || isNegative
+                                        ? "text-foreground"
+                                        : "text-muted-foreground"
+                                    }`}
+                                  >
+                                    {formatINR(Math.abs(balanceNum))}
+                                  </span>
+                                </>
+                              );
+                            })()}
                           </p>
                         </div>
                       </>
@@ -436,24 +474,19 @@ export function BatchVoiceReviewDialog({
                       )}
                     </button>
 
-                    <div className="relative flex-1 sm:w-24 sm:flex-none">
-                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 font-sans text-xs font-bold text-muted-foreground">
-                        ₹
-                      </span>
-                      <Input
-                        type="text"
-                        inputMode="decimal"
-                        disabled={isSubmitting}
-                        value={row.amount}
-                        aria-label={`Amount for entry ${idx + 1}`}
-                        aria-invalid={amountInvalid}
-                        placeholder="0"
-                        className="h-10 pr-2 pl-6 text-right font-sans text-sm font-bold tabular-nums sm:h-8"
-                        onChange={(e) =>
-                          updateRow(row.id, (prev) => ({ ...prev, amount: e.target.value }))
-                        }
-                      />
-                    </div>
+                    <RupeeAmountInput
+                      disabled={isSubmitting}
+                      value={row.amount}
+                      aria-label={`Amount for entry ${idx + 1}`}
+                      aria-invalid={amountInvalid}
+                      placeholder="0"
+                      wrapperClassName="flex-1 sm:w-28 sm:flex-none"
+                      symbolClassName="left-2.5 text-xs"
+                      className="h-10 pr-2.5 pl-6 sm:h-8"
+                      onValueChange={(next) =>
+                        updateRow(row.id, (prev) => ({ ...prev, amount: next }))
+                      }
+                    />
 
                     <Button
                       type="button"
@@ -525,17 +558,20 @@ export function BatchVoiceReviewDialog({
             type="button"
             disabled={!allRowsValid || isSubmitting}
             onClick={() => void handleConfirmAll()}
-            className="min-h-11 sm:min-h-9"
+            className="min-h-11 gap-1.5 sm:min-h-9"
           >
             {isSubmitting ? (
               <>
                 <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-                <span>Saving...</span>
+                <span>Saving</span>
               </>
             ) : (
-              <span>
-                Save {rows.length} {rows.length === 1 ? "entry" : "entries"}
-              </span>
+              <>
+                <CheckIcon className="size-4" aria-hidden="true" />
+                <span>
+                  Save {rows.length} {rows.length === 1 ? "entry" : "entries"}
+                </span>
+              </>
             )}
           </Button>
         </div>
