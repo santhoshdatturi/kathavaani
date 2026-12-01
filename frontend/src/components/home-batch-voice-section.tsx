@@ -9,6 +9,7 @@ import {
   PauseIcon,
   PlayIcon,
   SquareIcon,
+  UsersIcon,
   XIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -276,9 +277,19 @@ export function HomeBatchVoiceSection() {
                   >
                     {/* Header matching BatchVoiceReviewDialog */}
                     <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                      <p className="font-sans text-sm font-bold tracking-tight text-foreground">
-                        Review 3 entries
-                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                          <UsersIcon className="size-4" aria-hidden="true" />
+                        </div>
+                        <div>
+                          <p className="font-sans text-sm font-bold tracking-tight text-foreground">
+                            Customer transactions
+                          </p>
+                          <p className="font-sans text-[11px] text-muted-foreground">
+                            3 entries detected
+                          </p>
+                        </div>
+                      </div>
                       <span
                         aria-hidden="true"
                         className="flex size-7 items-center justify-center rounded-lg text-muted-foreground"
