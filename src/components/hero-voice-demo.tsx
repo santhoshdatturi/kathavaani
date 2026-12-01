@@ -4,16 +4,18 @@ import {
   ArrowUpRightIcon,
   CheckIcon,
   Loader2Icon,
-  MicIcon,
-  PauseIcon,
   PhoneIcon,
   PlayIcon,
-  SquareIcon,
   TruckIcon,
   UsersIcon,
   XIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  DemoPlayPauseButton,
+  DemoSpokenPhrase,
+  DemoVoiceButton,
+  DemoVoiceNotePill,
+} from "@/components/home-demo-primitives";
 import { useSpacebarToggle } from "@/hooks/use-spacebar-toggle";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -149,7 +151,6 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
   },
 };
 
-const LIVE_BARS = [0.45, 0.85, 0.65, 1.0, 0.7, 0.9, 0.5] as const;
 const NOTE_WAVE_BARS = [0.35, 0.7, 0.5, 0.9, 0.65, 0.85, 0.45, 0.75, 0.55, 0.8, 0.4] as const;
 
 const STEP_DURATIONS_MS: Record<DemoStep, number> = {
@@ -160,12 +161,6 @@ const STEP_DURATIONS_MS: Record<DemoStep, number> = {
   saving: 700,
   saved: 2600,
 };
-
-function formatTimer(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}:${secs.toString().padStart(2, "0")}`;
-}
 
 export function HeroVoiceDemo() {
   const [scenarioKey, setScenarioKey] = useState<DemoScenarioKey>("customer");
@@ -255,10 +250,6 @@ export function HeroVoiceDemo() {
     setStep(isPaused ? "saved" : "recording");
   }
 
-  function handleTogglePause() {
-    setIsPaused((prev) => !prev);
-  }
-
   const isModalVisible = step === "modal" || step === "saving";
   const isSaving = step === "saving";
   const PartyIcon = isSupplier ? TruckIcon : UsersIcon;
@@ -300,38 +291,11 @@ export function HeroVoiceDemo() {
           })}
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={(event) => {
-            if (event.detail > 0) {
-              event.currentTarget.blur();
-            }
-            handleTogglePause();
-          }}
-          aria-label={isPaused ? "Play demo (Space)" : "Pause demo (Space)"}
-          aria-keyshortcuts="Space"
-          className="h-12 gap-1.5 rounded-xl px-3.5 text-xs font-medium sm:h-10"
-        >
-          {isPaused ? (
-            <>
-              <PlayIcon className="size-3.5" aria-hidden="true" />
-              <span>Play</span>
-            </>
-          ) : (
-            <>
-              <PauseIcon className="size-3.5" aria-hidden="true" />
-              <span>Pause</span>
-            </>
-          )}
-          <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-muted-foreground sm:inline-flex">
-            Space
-          </kbd>
-        </Button>
+        <DemoPlayPauseButton isPaused={isPaused} onToggle={togglePaused} />
       </div>
 
       {/* Fixed-height stage so transitions never jitter */}
-      <div className="relative flex h-[450px] flex-col justify-between overflow-hidden rounded-2xl bg-muted/35 p-4 sm:h-[460px] sm:p-5">
+      <div className="relative -mx-4 flex h-[450px] flex-col justify-between overflow-hidden rounded-none bg-muted/35 px-4 py-4 sm:mx-0 sm:h-[460px] sm:rounded-2xl sm:p-5">
         {/* Fixed-height top context strip */}
         <div className="flex h-6 shrink-0 items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -364,26 +328,11 @@ export function HeroVoiceDemo() {
           )}
 
           {(step === "recording" || step === "analyzing") && (
-            <div className="w-full max-w-md space-y-3 text-center">
-              <div className="flex h-6 items-center justify-center">
-                {step === "recording" && (
-                  <div className="inline-flex items-center gap-2 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive">
-                    <span
-                      className="size-2 animate-pulse rounded-full bg-destructive"
-                      aria-hidden="true"
-                    />
-                    <span>Listening</span>
-                  </div>
-                )}
-              </div>
-              <p className="rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-medium text-foreground shadow-xs">
-                &ldquo;
-                {spokenWords
-                  .slice(0, step === "analyzing" ? spokenWords.length : visibleWordCount)
-                  .join(" ")}
-                &rdquo;
-              </p>
-            </div>
+            <DemoSpokenPhrase
+              isRecording={step === "recording"}
+              words={spokenWords}
+              visibleWordCount={visibleWordCount}
+            />
           )}
 
           {isModalVisible && (
@@ -564,29 +513,7 @@ export function HeroVoiceDemo() {
                           </p>
                         )}
                         {tx.hasVoiceNote && (
-                          <div className="mt-1.5 flex w-44 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                              <PlayIcon
-                                className="ml-0.5 size-2.5 fill-current"
-                                aria-hidden="true"
-                              />
-                            </span>
-                            <div
-                              className="flex min-w-0 flex-1 items-center gap-[2px]"
-                              aria-hidden="true"
-                            >
-                              {NOTE_WAVE_BARS.map((weight, idx) => (
-                                <span
-                                  key={idx}
-                                  style={{ height: `${Math.round(weight * 12)}px` }}
-                                  className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
-                                />
-                              ))}
-                            </div>
-                            <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
-                              {tx.voiceDuration ?? "0:03"}
-                            </span>
-                          </div>
+                          <DemoVoiceNotePill duration={tx.voiceDuration} className="mt-1.5" />
                         )}
                       </div>
                     </div>
@@ -612,56 +539,11 @@ export function HeroVoiceDemo() {
         </div>
 
         {/* Fixed-height bottom-right floating voice button replica */}
-        <div className="flex h-12 shrink-0 items-end justify-end">
-          {step === "recording" ? (
-            <div className="flex max-w-full items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="flex size-12 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg"
-              >
-                <XIcon className="size-4" />
-              </span>
-              <div className="flex h-12 min-w-0 items-center gap-2 rounded-full border border-border bg-card pr-1.5 pl-3 text-card-foreground shadow-lg sm:gap-2.5">
-                <span
-                  className="size-2 animate-pulse rounded-full bg-destructive"
-                  aria-hidden="true"
-                />
-                <span className="font-sans text-xs font-semibold tabular-nums text-destructive">
-                  {formatTimer(recordingSeconds)}
-                </span>
-                <div className="flex items-center gap-0.5" aria-hidden="true">
-                  {LIVE_BARS.map((weight, idx) => {
-                    const pulse = 0.35 + ((Math.sin(tick * 0.9 + idx * 1.1) + 1) / 2) * 0.65;
-                    const barHeight = Math.max(4, Math.round(pulse * weight * 18));
-                    return (
-                      <span
-                        key={idx}
-                        style={{ height: `${barHeight}px` }}
-                        className="w-1 rounded-full bg-destructive transition-[height] duration-100"
-                      />
-                    );
-                  })}
-                </div>
-                <span className="inline-flex h-9 items-center gap-1 rounded-full bg-destructive px-3 text-xs font-semibold text-destructive-foreground">
-                  <SquareIcon className="size-3 fill-current" aria-hidden="true" />
-                  <span>Stop</span>
-                </span>
-              </div>
-            </div>
-          ) : step === "analyzing" ? (
-            <div className="flex h-12 items-center gap-2 rounded-full border border-border bg-card px-4 text-card-foreground shadow-lg">
-              <Loader2Icon className="size-4 animate-spin text-primary" aria-hidden="true" />
-              <span className="text-xs font-semibold">Analyzing</span>
-            </div>
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
-            >
-              <MicIcon className="size-5" />
-            </div>
-          )}
-        </div>
+        <DemoVoiceButton
+          state={step === "recording" ? "recording" : step === "analyzing" ? "analyzing" : "idle"}
+          seconds={recordingSeconds}
+          tick={tick}
+        />
       </div>
     </div>
   );

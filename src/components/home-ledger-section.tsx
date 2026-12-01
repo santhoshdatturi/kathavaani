@@ -105,7 +105,7 @@ export function HomeLedgerSection() {
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left column: interactive ledger preview */}
           <div className="order-2 min-w-0 lg:order-1 lg:col-span-6">
-            <div className="mx-auto w-full max-w-lg space-y-4 rounded-2xl bg-muted/35 p-4 sm:p-6">
+            <div className="-mx-4 space-y-4 rounded-none bg-muted/35 px-4 py-4 sm:mx-auto sm:w-full sm:max-w-lg sm:rounded-2xl sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div
                   role="tablist"

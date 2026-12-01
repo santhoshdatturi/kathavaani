@@ -154,7 +154,7 @@ export function HomeHistorySection() {
 
           {/* Right column: HistoryPage UI preview */}
           <div className="min-w-0 lg:col-span-6">
-            <div className="mx-auto w-full max-w-lg space-y-4 rounded-2xl bg-muted/35 p-4 sm:p-6">
+            <div className="-mx-4 space-y-4 rounded-none bg-muted/35 px-4 py-4 sm:mx-auto sm:w-full sm:max-w-lg sm:rounded-2xl sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="font-sans text-base font-bold tracking-tight text-foreground">
                   History
