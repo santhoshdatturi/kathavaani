@@ -23,11 +23,25 @@ type DemoStep = "idle" | "recording" | "analyzing" | "modal" | "saving" | "saved
 interface DemoTransactionItem {
   id: string;
   label: string;
-  time: string;
+  note?: string;
+  hoursAgo: number;
   amount: number;
   balanceAfter: number;
   isDebit: boolean;
-  isNew?: boolean;
+  hasVoiceNote?: boolean;
+  voiceDuration?: string;
+}
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+function formatRelativeTimestamp(hoursAgo: number): string {
+  const date = new Date(Date.now() - hoursAgo * 60 * 60 * 1000);
+  return dateTimeFormatter.format(date);
 }
 
 interface DemoScenario {
@@ -62,16 +76,18 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
       {
         id: "c-1",
         label: "Credit given",
-        time: "Just now · Voice note",
+        hoursAgo: 0,
         amount: 500,
         balanceAfter: 1700,
         isDebit: true,
-        isNew: true,
+        hasVoiceNote: true,
+        voiceDuration: "0:03",
       },
       {
         id: "c-2",
         label: "Payment received",
-        time: "Yesterday · UPI",
+        note: "UPI transfer",
+        hoursAgo: 26,
         amount: 800,
         balanceAfter: 1200,
         isDebit: false,
@@ -79,7 +95,8 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
       {
         id: "c-3",
         label: "Credit given",
-        time: "2 days ago · Grocery items",
+        note: "Grocery items",
+        hoursAgo: 52,
         amount: 2000,
         balanceAfter: 2000,
         isDebit: true,
@@ -102,16 +119,18 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
       {
         id: "s-1",
         label: "Credit owed",
-        time: "Just now · Voice note",
+        hoursAgo: 0,
         amount: 2400,
         balanceAfter: 6400,
         isDebit: true,
-        isNew: true,
+        hasVoiceNote: true,
+        voiceDuration: "0:03",
       },
       {
         id: "s-2",
         label: "Payment made",
-        time: "Yesterday · Bank transfer",
+        note: "Bank transfer",
+        hoursAgo: 28,
         amount: 1500,
         balanceAfter: 4000,
         isDebit: false,
@@ -119,7 +138,8 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
       {
         id: "s-3",
         label: "Credit owed",
-        time: "3 days ago · Rice & oil stock",
+        note: "Rice and oil stock",
+        hoursAgo: 74,
         amount: 5500,
         balanceAfter: 5500,
         isDebit: true,
@@ -150,6 +170,7 @@ export function HeroVoiceDemo() {
   const [scenarioKey, setScenarioKey] = useState<DemoScenarioKey>("customer");
   const [step, setStep] = useState<DemoStep>("recording");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [visibleWordCount, setVisibleWordCount] = useState(1);
   const [tick, setTick] = useState(0);
   const [isPaused, setIsPaused] = useState(() => {
     if (typeof window === "undefined") {
@@ -160,6 +181,36 @@ export function HeroVoiceDemo() {
 
   const scenario = DEMO_SCENARIOS[scenarioKey];
   const isSupplier = scenario.key === "supplier";
+  const spokenWords = scenario.spokenPhrase.split(" ");
+
+  // Spacebar toggles Play/Pause anywhere on the home page outside inputs/controls
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space" || event.repeat) {
+        return;
+      }
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName;
+        if (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          tag === "BUTTON" ||
+          tag === "A" ||
+          target.isContentEditable ||
+          target.getAttribute("role") === "tab"
+        ) {
+          return;
+        }
+      }
+      event.preventDefault();
+      setIsPaused((prev) => !prev);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Advance through Speak -> Analyze -> Glance -> Auto-save -> Updated Party Balance
   useEffect(() => {
@@ -170,8 +221,10 @@ export function HeroVoiceDemo() {
     const timeout = window.setTimeout(() => {
       if (step === "idle") {
         setRecordingSeconds(0);
+        setVisibleWordCount(1);
         setStep("recording");
       } else if (step === "recording") {
+        setVisibleWordCount(spokenWords.length);
         setStep("analyzing");
       } else if (step === "analyzing") {
         setStep("modal");
@@ -182,14 +235,15 @@ export function HeroVoiceDemo() {
       } else {
         setScenarioKey((prev) => (prev === "customer" ? "supplier" : "customer"));
         setRecordingSeconds(0);
+        setVisibleWordCount(1);
         setStep("idle");
       }
     }, STEP_DURATIONS_MS[step]);
 
     return () => window.clearTimeout(timeout);
-  }, [step, isPaused, scenarioKey]);
+  }, [step, isPaused, scenarioKey, spokenWords.length]);
 
-  // Animate the 0:00 -> 0:03 timer and waveform bars while recording
+  // Animate the 0:00 -> 0:03 timer, word-by-word transcript, and waveform bars while recording
   useEffect(() => {
     if (step !== "recording" || isPaused) {
       return;
@@ -199,19 +253,26 @@ export function HeroVoiceDemo() {
       setRecordingSeconds((prev) => (prev < 3 ? prev + 1 : 3));
     }, 950);
 
+    const wordStepMs = Math.max(220, Math.floor(2400 / Math.max(1, spokenWords.length)));
+    const wordInterval = window.setInterval(() => {
+      setVisibleWordCount((prev) => (prev < spokenWords.length ? prev + 1 : prev));
+    }, wordStepMs);
+
     const waveInterval = window.setInterval(() => {
       setTick((prev) => prev + 1);
     }, 140);
 
     return () => {
       window.clearInterval(secInterval);
+      window.clearInterval(wordInterval);
       window.clearInterval(waveInterval);
     };
-  }, [step, isPaused]);
+  }, [step, isPaused, spokenWords.length]);
 
   function handleSelectScenario(nextKey: DemoScenarioKey) {
     setScenarioKey(nextKey);
     setRecordingSeconds(0);
+    setVisibleWordCount(1);
     setStep(isPaused ? "saved" : "recording");
   }
 
@@ -241,7 +302,12 @@ export function HeroVoiceDemo() {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => handleSelectScenario(key)}
+                onClick={(event) => {
+                  if (event.detail > 0) {
+                    event.currentTarget.blur();
+                  }
+                  handleSelectScenario(key);
+                }}
                 className={cn(
                   "min-h-10 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-8",
                   isActive
@@ -258,8 +324,14 @@ export function HeroVoiceDemo() {
         <Button
           type="button"
           variant="outline"
-          onClick={handleTogglePause}
-          aria-label={isPaused ? "Play demo" : "Pause demo"}
+          onClick={(event) => {
+            if (event.detail > 0) {
+              event.currentTarget.blur();
+            }
+            handleTogglePause();
+          }}
+          aria-label={isPaused ? "Play demo (Space)" : "Pause demo (Space)"}
+          aria-keyshortcuts="Space"
           className="h-10 gap-1.5 rounded-xl px-3 text-xs font-medium sm:h-8"
         >
           {isPaused ? (
@@ -273,11 +345,14 @@ export function HeroVoiceDemo() {
               <span>Pause</span>
             </>
           )}
+          <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-muted-foreground sm:inline-flex">
+            Space
+          </kbd>
         </Button>
       </div>
 
       {/* Fixed-height stage so transitions never jitter */}
-      <div className="relative flex h-[430px] flex-col justify-between overflow-hidden rounded-2xl bg-muted/35 p-4 sm:h-[440px] sm:p-5">
+      <div className="relative flex h-[450px] flex-col justify-between overflow-hidden rounded-2xl bg-muted/35 p-4 sm:h-[460px] sm:p-5">
         {/* Fixed-height top context strip */}
         <div className="flex h-6 shrink-0 items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -309,28 +384,26 @@ export function HeroVoiceDemo() {
             </div>
           )}
 
-          {step === "recording" && (
-            <div className="w-full max-w-sm space-y-3 text-center">
-              <div className="mx-auto inline-flex items-center gap-2 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive">
-                <span
-                  className="size-2 animate-pulse rounded-full bg-destructive"
-                  aria-hidden="true"
-                />
-                <span>Listening</span>
+          {(step === "recording" || step === "analyzing") && (
+            <div className="w-full max-w-md space-y-3 text-center">
+              <div className="flex h-6 items-center justify-center">
+                {step === "recording" && (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive">
+                    <span
+                      className="size-2 animate-pulse rounded-full bg-destructive"
+                      aria-hidden="true"
+                    />
+                    <span>Listening</span>
+                  </div>
+                )}
               </div>
               <p className="rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-medium text-foreground shadow-xs">
-                &ldquo;{scenario.spokenPhrase}&rdquo;
+                &ldquo;
+                {spokenWords
+                  .slice(0, step === "analyzing" ? spokenWords.length : visibleWordCount)
+                  .join(" ")}
+                &rdquo;
               </p>
-            </div>
-          )}
-
-          {step === "analyzing" && (
-            <div className="flex flex-col items-center gap-2.5 text-center">
-              <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-card px-5 text-card-foreground shadow-sm">
-                <Loader2Icon className="size-4 animate-spin text-primary" aria-hidden="true" />
-                <span className="text-sm font-semibold">Analyzing</span>
-              </div>
-              <p className="text-xs text-muted-foreground">Matching party, type, and amount</p>
             </div>
           )}
 
@@ -435,10 +508,7 @@ export function HeroVoiceDemo() {
 
           {/* Updated /party/:id balance header + latest 3 transactions aligned at top */}
           {step === "saved" && (
-            <div
-              aria-label={`${scenario.partyName} updated khata`}
-              className="w-full max-w-sm space-y-2.5"
-            >
+            <div aria-label={`${scenario.partyName} updated khata`} className="w-full space-y-2.5">
               <div className="rounded-2xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-xs">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -484,38 +554,74 @@ export function HeroVoiceDemo() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="divide-y divide-border rounded-2xl border border-border bg-card px-3.5 text-card-foreground shadow-xs">
                 {scenario.recentTransactions.map((tx) => (
-                  <div
-                    key={tx.id}
-                    className={cn(
-                      "flex items-center justify-between gap-3 rounded-xl border px-3 py-2",
-                      tx.isNew ? "border-primary/40 bg-primary/5" : "border-border bg-card/80",
-                    )}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-sans text-xs font-semibold text-foreground">
-                        {tx.label}
-                      </p>
-                      <p className="truncate font-sans text-[11px] text-muted-foreground">
-                        {tx.time}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <span
+                  <div key={tx.id} className="flex items-start justify-between gap-3 py-2.5">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <div
                         className={cn(
-                          "inline-flex items-center gap-0.5 font-sans text-xs font-bold tabular-nums",
-                          tx.isDebit ? "text-destructive" : "text-primary",
+                          "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full",
+                          tx.isDebit
+                            ? "bg-destructive/10 text-destructive"
+                            : "bg-primary/10 text-primary",
                         )}
                       >
                         {tx.isDebit ? (
-                          <ArrowUpRightIcon className="size-3" aria-hidden="true" />
+                          <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                         ) : (
-                          <ArrowDownLeftIcon className="size-3" aria-hidden="true" />
+                          <ArrowDownLeftIcon className="size-3.5" aria-hidden="true" />
                         )}
-                        <span>{formatINR(tx.amount)}</span>
-                      </span>
-                      <p className="font-sans text-[11px] tabular-nums text-muted-foreground">
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-sans text-xs font-semibold text-foreground">
+                          {tx.label}
+                        </p>
+                        <p className="mt-0.5 font-sans text-[11px] text-muted-foreground">
+                          {formatRelativeTimestamp(tx.hoursAgo)}
+                        </p>
+                        {tx.note && (
+                          <p className="mt-0.5 truncate font-sans text-[11px] text-muted-foreground">
+                            {tx.note}
+                          </p>
+                        )}
+                        {tx.hasVoiceNote && (
+                          <div className="mt-1.5 flex w-44 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                              <PlayIcon
+                                className="ml-0.5 size-2.5 fill-current"
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <div
+                              className="flex min-w-0 flex-1 items-center gap-[2px]"
+                              aria-hidden="true"
+                            >
+                              {NOTE_WAVE_BARS.map((weight, idx) => (
+                                <span
+                                  key={idx}
+                                  style={{ height: `${Math.round(weight * 12)}px` }}
+                                  className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
+                                />
+                              ))}
+                            </div>
+                            <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
+                              {tx.voiceDuration ?? "0:03"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={cn(
+                          "font-sans text-xs font-bold tabular-nums",
+                          tx.isDebit ? "text-destructive" : "text-primary",
+                        )}
+                      >
+                        {formatINR(tx.amount)}
+                      </p>
+                      <p className="mt-0.5 font-sans text-[11px] font-medium tabular-nums text-muted-foreground">
                         Bal {formatINR(tx.balanceAfter)}
                       </p>
                     </div>

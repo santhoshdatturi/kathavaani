@@ -46,7 +46,7 @@ export function HomePage() {
           {/* Subtle bottom-right brand watermark */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -bottom-10 select-none opacity-[0.07] dark:opacity-[0.06] sm:-right-8 sm:-bottom-12"
+            className="pointer-events-none absolute right-2 bottom-2 select-none opacity-[0.07] dark:opacity-[0.06] sm:right-8 sm:bottom-6"
           >
             <BrandLogo className="size-64 -rotate-12 text-foreground/60 sm:size-80" />
           </div>
