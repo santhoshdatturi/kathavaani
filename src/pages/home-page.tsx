@@ -5,6 +5,7 @@ import {
   MicIcon,
   ScaleIcon,
   ShieldCheckIcon,
+  SmartphoneIcon,
 } from "lucide-react";
 import { Link } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
@@ -12,6 +13,8 @@ import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroVoiceDemo } from "@/components/hero-voice-demo";
 import { HomeBatchVoiceSection } from "@/components/home-batch-voice-section";
 import { HomeDashboardSection } from "@/components/home-dashboard-section";
+import { HomeDisambiguationSection } from "@/components/home-disambiguation-section";
+import { HomeHistorySection } from "@/components/home-history-section";
 import { HomeLedgerSection } from "@/components/home-ledger-section";
 import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
@@ -125,8 +128,10 @@ export function HomePage() {
         <HomeLedgerSection />
         <HomeVisualGuideSection />
         <HomeBatchVoiceSection />
+        <HomeDisambiguationSection />
         <HomeRemindersSection />
         <HomeDashboardSection />
+        <HomeHistorySection />
 
         {/* Closing CTA */}
         <section className="border-t border-border/70 py-14 sm:py-20">
@@ -158,10 +163,16 @@ export function HomePage() {
                 </Button>
               </Link>
             </div>
-            <p className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheckIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Your voice notes and katha records stay private to your shop.</span>
-            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheckIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>Your voice notes and katha records stay private to your shop.</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <SmartphoneIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>Mobile app coming soon</span>
+              </span>
+            </div>
           </div>
         </section>
       </main>
