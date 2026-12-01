@@ -8,7 +8,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { isClerkConfigured } from "@/lib/env";
 import { AuthPage } from "@/pages/auth-page";
-import App, { HomePage } from "./App";
+import { HomePage } from "@/pages/home-page";
+import App from "./App";
 import "./index.css";
 
 const queryClient = new QueryClient({
