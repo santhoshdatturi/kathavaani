@@ -204,7 +204,7 @@ export function HomeRemindersSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left column */}
-          <div className="min-w-0 space-y-5 lg:col-span-5">
+          <div className="min-w-0 space-y-5 lg:col-span-6">
             <div className="space-y-2.5">
               <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
                 <BellRingIcon className="size-3.5" aria-hidden="true" />
@@ -237,7 +237,11 @@ export function HomeRemindersSection() {
           </div>
 
           {/* Right column: animated voice -> PaymentReminderDialog preview */}
-          <div ref={stageRef} data-space-demo className="min-w-0 space-y-4 lg:col-span-7">
+          <div
+            ref={stageRef}
+            data-space-demo
+            className="mx-auto w-full max-w-lg min-w-0 space-y-4 lg:col-span-6"
+          >
             {/* Top controls */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
@@ -284,7 +288,7 @@ export function HomeRemindersSection() {
                 }}
                 aria-label={isPaused ? "Play reminder demo (Space)" : "Pause reminder demo (Space)"}
                 aria-keyshortcuts="Space"
-                className="h-10 gap-1.5 rounded-xl px-3 text-xs font-medium sm:h-8"
+                className="h-12 gap-1.5 rounded-xl px-3.5 text-xs font-medium sm:h-10"
               >
                 {isPaused ? (
                   <>

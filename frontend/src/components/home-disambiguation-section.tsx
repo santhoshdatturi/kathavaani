@@ -136,7 +136,7 @@ export function HomeDisambiguationSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left column */}
-          <div className="order-2 min-w-0 space-y-4 lg:order-2 lg:col-span-5">
+          <div className="order-2 min-w-0 space-y-4 lg:order-2 lg:col-span-6">
             <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
               <GitForkIcon className="size-3.5" aria-hidden="true" />
               <span>Pick the right match</span>
@@ -154,7 +154,7 @@ export function HomeDisambiguationSection() {
           <div
             ref={stageRef}
             data-space-demo
-            className="order-1 min-w-0 space-y-4 lg:order-1 lg:col-span-7"
+            className="order-1 mx-auto w-full max-w-lg min-w-0 space-y-4 lg:order-1 lg:col-span-6"
           >
             {/* Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -208,7 +208,7 @@ export function HomeDisambiguationSection() {
                   isPaused ? "Play name match demo (Space)" : "Pause name match demo (Space)"
                 }
                 aria-keyshortcuts="Space"
-                className="h-10 gap-1.5 rounded-xl px-3 text-xs font-medium sm:h-8"
+                className="h-12 gap-1.5 rounded-xl px-3.5 text-xs font-medium sm:h-10"
               >
                 {isPaused ? (
                   <>
@@ -309,7 +309,7 @@ export function HomeDisambiguationSection() {
                     </div>
 
                     <div className="space-y-2 p-4">
-                      <div className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-primary bg-accent/60 p-3.5">
+                      <div className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-border bg-background p-3.5">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
                           <img
                             src="/demo/demo-supplier-2.jpg"
@@ -596,7 +596,7 @@ export function HomeDisambiguationSection() {
 
                         {step === "conflict" && (
                           <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-border/70 pt-2.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary bg-primary/10 px-2.5 py-1 font-sans text-xs font-medium text-primary">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-1 font-sans text-xs font-medium text-foreground">
                               <img
                                 src="/demo/demo-customer.jpg"
                                 alt="Ramesh Kumar"
@@ -646,36 +646,26 @@ export function HomeDisambiguationSection() {
                         </div>
                       </div>
 
-                      {/* Voice proof & actions footer matching BatchVoiceReviewDialog */}
+                      {/* Voice note & actions footer matching BatchVoiceReviewDialog */}
                       <div className="space-y-2.5 border-t border-border pt-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex w-40 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                              <PlayIcon
-                                className="ml-0.5 size-2.5 fill-current"
-                                aria-hidden="true"
+                        <div className="flex w-40 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            <PlayIcon className="ml-0.5 size-2.5 fill-current" aria-hidden="true" />
+                          </span>
+                          <div
+                            className="flex min-w-0 flex-1 items-center gap-[2px]"
+                            aria-hidden="true"
+                          >
+                            {NOTE_WAVE_BARS.map((weight, idx) => (
+                              <span
+                                key={idx}
+                                style={{ height: `${Math.round(weight * 12)}px` }}
+                                className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
                               />
-                            </span>
-                            <div
-                              className="flex min-w-0 flex-1 items-center gap-[2px]"
-                              aria-hidden="true"
-                            >
-                              {NOTE_WAVE_BARS.map((weight, idx) => (
-                                <span
-                                  key={idx}
-                                  style={{ height: `${Math.round(weight * 12)}px` }}
-                                  className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
-                                />
-                              ))}
-                            </div>
-                            <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
-                              0:03
-                            </span>
+                            ))}
                           </div>
-
-                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 font-sans text-[11px] font-medium text-primary">
-                            <CheckIcon className="size-3" aria-hidden="true" />
-                            <span>Attach voice proof</span>
+                          <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
+                            0:03
                           </span>
                         </div>
 

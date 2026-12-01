@@ -166,7 +166,7 @@ export function HomeBatchVoiceSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left column */}
-          <div className="min-w-0 space-y-5 lg:col-span-5">
+          <div className="min-w-0 space-y-5 lg:col-span-6">
             <div className="space-y-2.5">
               <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
                 <LayersIcon className="size-3.5" aria-hidden="true" />
@@ -190,19 +190,19 @@ export function HomeBatchVoiceSection() {
                 }
                 togglePaused();
               }}
-              aria-label={isPaused ? "Play batch demo (Space)" : "Pause batch demo (Space)"}
+              aria-label={isPaused ? "Play (Space)" : "Pause (Space)"}
               aria-keyshortcuts="Space"
-              className="h-10 gap-1.5 rounded-xl px-4 text-xs font-semibold sm:h-9"
+              className="h-12 gap-1.5 rounded-xl px-4 text-xs font-semibold sm:h-10"
             >
               {isPaused ? (
                 <>
                   <PlayIcon className="size-3.5" aria-hidden="true" />
-                  <span>Play demo</span>
+                  <span>Play</span>
                 </>
               ) : (
                 <>
                   <PauseIcon className="size-3.5" aria-hidden="true" />
-                  <span>Pause demo</span>
+                  <span>Pause</span>
                 </>
               )}
               <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none text-muted-foreground sm:inline-flex">
@@ -212,8 +212,8 @@ export function HomeBatchVoiceSection() {
           </div>
 
           {/* Right column: steady fixed-height batch animation */}
-          <div ref={stageRef} data-space-demo className="min-w-0 lg:col-span-7">
-            <div className="relative flex h-[510px] flex-col justify-between overflow-hidden rounded-2xl bg-muted/35 p-4 sm:h-[520px] sm:p-5">
+          <div ref={stageRef} data-space-demo className="min-w-0 lg:col-span-6">
+            <div className="relative mx-auto flex h-[510px] w-full max-w-lg flex-col justify-between overflow-hidden rounded-2xl bg-muted/35 p-4 sm:h-[520px] sm:p-5">
               {/* Top strip */}
               <div className="flex h-6 shrink-0 items-center justify-between gap-2">
                 <span className="font-sans text-xs font-medium text-muted-foreground">
@@ -348,33 +348,26 @@ export function HomeBatchVoiceSection() {
                       ))}
                     </div>
 
-                    {/* Voice proof & actions footer matching BatchVoiceReviewDialog */}
+                    {/* Voice note & actions footer matching BatchVoiceReviewDialog */}
                     <div className="space-y-2.5 border-t border-border px-3.5 py-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex w-40 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                            <PlayIcon className="ml-0.5 size-2.5 fill-current" aria-hidden="true" />
-                          </span>
-                          <div
-                            className="flex min-w-0 flex-1 items-center gap-[2px]"
-                            aria-hidden="true"
-                          >
-                            {NOTE_WAVE_BARS.map((weight, idx) => (
-                              <span
-                                key={idx}
-                                style={{ height: `${Math.round(weight * 12)}px` }}
-                                className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
-                              />
-                            ))}
-                          </div>
-                          <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
-                            0:03
-                          </span>
+                      <div className="flex w-40 items-center gap-2 rounded-full border border-border bg-muted/50 px-2 py-1">
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <PlayIcon className="ml-0.5 size-2.5 fill-current" aria-hidden="true" />
+                        </span>
+                        <div
+                          className="flex min-w-0 flex-1 items-center gap-[2px]"
+                          aria-hidden="true"
+                        >
+                          {NOTE_WAVE_BARS.map((weight, idx) => (
+                            <span
+                              key={idx}
+                              style={{ height: `${Math.round(weight * 12)}px` }}
+                              className="w-0.5 flex-1 rounded-full bg-muted-foreground/35"
+                            />
+                          ))}
                         </div>
-
-                        <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 font-sans text-[11px] font-medium text-primary">
-                          <CheckIcon className="size-3" aria-hidden="true" />
-                          <span>Attach voice proof</span>
+                        <span className="shrink-0 font-sans text-[11px] tabular-nums text-muted-foreground">
+                          0:03
                         </span>
                       </div>
 

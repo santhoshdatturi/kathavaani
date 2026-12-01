@@ -138,7 +138,7 @@ export function HomeHistorySection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left column */}
-          <div className="min-w-0 space-y-4 lg:col-span-5">
+          <div className="min-w-0 space-y-4 lg:col-span-6">
             <p className="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
               <HistoryIcon className="size-3.5" aria-hidden="true" />
               <span>Full history</span>
@@ -153,8 +153,8 @@ export function HomeHistorySection() {
           </div>
 
           {/* Right column: HistoryPage UI preview */}
-          <div className="min-w-0 lg:col-span-7">
-            <div className="space-y-4 rounded-2xl bg-muted/35 p-4 sm:p-6">
+          <div className="min-w-0 lg:col-span-6">
+            <div className="mx-auto w-full max-w-lg space-y-4 rounded-2xl bg-muted/35 p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="font-sans text-base font-bold tracking-tight text-foreground">
                   History
