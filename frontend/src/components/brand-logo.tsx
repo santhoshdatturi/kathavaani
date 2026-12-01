@@ -8,7 +8,7 @@ export function BrandLogo({ className, ...props }: SVGProps<SVGSVGElement>) {
       viewBox="0 0 32 32"
       fill="none"
       role="img"
-      aria-label="Khatha Vaani"
+      aria-label="Katha Vaani"
       className={cn("size-6 shrink-0 text-foreground", className)}
       {...props}
     >

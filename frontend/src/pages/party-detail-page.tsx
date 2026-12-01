@@ -263,7 +263,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
 
             <div className="text-left sm:text-right">
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                {isSupplier ? "Amount owed" : "Current balance"}
+                {isNegative ? "Advance" : isSupplier ? "To pay" : "To collect"}
               </p>
               <div className="mt-0.5 flex items-center justify-start gap-1.5 sm:justify-end">
                 {!isSupplier && isPositive && (

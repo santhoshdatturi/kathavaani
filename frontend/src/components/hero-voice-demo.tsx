@@ -71,7 +71,7 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
     dialogTitle: "Add credit",
     amount: "500",
     updatedBalance: 1700,
-    balanceLabel: "Current balance",
+    balanceLabel: "To collect",
     recentTransactions: [
       {
         id: "c-1",
@@ -114,7 +114,7 @@ const DEMO_SCENARIOS: Record<DemoScenarioKey, DemoScenario> = {
     dialogTitle: "Add credit owed",
     amount: "2,400",
     updatedBalance: 6400,
-    balanceLabel: "Amount owed",
+    balanceLabel: "To pay",
     recentTransactions: [
       {
         id: "s-1",
@@ -508,7 +508,7 @@ export function HeroVoiceDemo() {
 
           {/* Updated /party/:id balance header + latest 3 transactions aligned at top */}
           {step === "saved" && (
-            <div aria-label={`${scenario.partyName} updated khata`} className="w-full space-y-2.5">
+            <div aria-label={`${scenario.partyName} updated katha`} className="w-full space-y-2.5">
               <div className="rounded-2xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-xs">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
