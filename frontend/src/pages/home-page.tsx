@@ -28,6 +28,9 @@ import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+// === HACKATHON_TEST_MODE_START ===
+import { isTestMode } from "@/lib/env";
+// === HACKATHON_TEST_MODE_END ===
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -136,11 +139,21 @@ export function HomePage() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <Link to="/sign-in">
-              <Button variant="default" className="h-11 px-4 font-semibold sm:h-9">
-                Sign in
-              </Button>
-            </Link>
+            {/* === HACKATHON_TEST_MODE_START === */}
+            {isTestMode ? (
+              <Link to="/ledger">
+                <Button variant="default" className="h-11 px-4 font-semibold sm:h-9">
+                  Continue to App
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/sign-in">
+                <Button variant="default" className="h-11 px-4 font-semibold sm:h-9">
+                  Sign in
+                </Button>
+              </Link>
+            )}
+            {/* === HACKATHON_TEST_MODE_END === */}
             <Button
               type="button"
               variant="outline"
@@ -194,12 +207,23 @@ export function HomePage() {
             </div>
 
             <div className="mt-3 border-t border-border pt-3">
-              <Link to="/sign-up" onClick={() => setIsMobileMenuOpen(false)} className="block">
-                <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl font-semibold">
-                  <span>Start your free katha</span>
-                  <ArrowRightIcon className="size-4" aria-hidden="true" />
-                </Button>
-              </Link>
+              {/* === HACKATHON_TEST_MODE_START === */}
+              {isTestMode ? (
+                <Link to="/ledger" onClick={() => setIsMobileMenuOpen(false)} className="block">
+                  <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl font-semibold">
+                    <span>Use Demo</span>
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/sign-up" onClick={() => setIsMobileMenuOpen(false)} className="block">
+                  <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl font-semibold">
+                    <span>Start your free katha</span>
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  </Button>
+                </Link>
+              )}
+              {/* === HACKATHON_TEST_MODE_END === */}
             </div>
           </nav>
         )}
@@ -250,19 +274,41 @@ export function HomePage() {
                 </ul>
 
                 <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-                  <Link to="/sign-up" className="w-full sm:w-auto">
-                    <Button
-                      size="lg"
-                      className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
-                    >
-                      <span>Start your free katha</span>
-                      <ArrowRightIcon className="size-4" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CheckIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>Free to start</span>
-                  </span>
+                  {/* === HACKATHON_TEST_MODE_START === */}
+                  {isTestMode ? (
+                    <>
+                      <Link to="/ledger" className="w-full sm:w-auto">
+                        <Button
+                          size="lg"
+                          className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
+                        >
+                          <span>Use Demo</span>
+                          <ArrowRightIcon className="size-4" aria-hidden="true" />
+                        </Button>
+                      </Link>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <CheckIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        <span>No sign-in required</span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/sign-up" className="w-full sm:w-auto">
+                        <Button
+                          size="lg"
+                          className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
+                        >
+                          <span>Start your free katha</span>
+                          <ArrowRightIcon className="size-4" aria-hidden="true" />
+                        </Button>
+                      </Link>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <CheckIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        <span>Free to start</span>
+                      </span>
+                    </>
+                  )}
+                  {/* === HACKATHON_TEST_MODE_END === */}
                 </div>
               </div>
 
@@ -307,24 +353,40 @@ export function HomePage() {
               payments without writing a single line.
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/sign-up" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
-                >
-                  <span>Start your free katha</span>
-                  <ArrowRightIcon className="size-4" aria-hidden="true" />
-                </Button>
-              </Link>
-              <Link to="/sign-in" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="min-h-12 w-full rounded-xl px-6 text-base font-semibold sm:w-auto"
-                >
-                  Sign in
-                </Button>
-              </Link>
+              {/* === HACKATHON_TEST_MODE_START === */}
+              {isTestMode ? (
+                <Link to="/ledger" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
+                  >
+                    <span>Continue to Demo App</span>
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/sign-up" className="w-full sm:w-auto">
+                    <Button
+                      size="lg"
+                      className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto"
+                    >
+                      <span>Start your free katha</span>
+                      <ArrowRightIcon className="size-4" aria-hidden="true" />
+                    </Button>
+                  </Link>
+                  <Link to="/sign-in" className="w-full sm:w-auto">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="min-h-12 w-full rounded-xl px-6 text-base font-semibold sm:w-auto"
+                    >
+                      Sign in
+                    </Button>
+                  </Link>
+                </>
+              )}
+              {/* === HACKATHON_TEST_MODE_END === */}
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">

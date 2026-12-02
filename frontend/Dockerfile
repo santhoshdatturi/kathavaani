@@ -13,8 +13,10 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # Public compile-time frontend configuration
 ARG VITE_CLERK_PUBLISHABLE_KEY=""
 ARG VITE_API_BASE_URL="http://localhost:8000/v1"
+ARG VITE_TEST_MODE="false"
 ENV VITE_CLERK_PUBLISHABLE_KEY=${VITE_CLERK_PUBLISHABLE_KEY} \
-    VITE_API_BASE_URL=${VITE_API_BASE_URL}
+    VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_TEST_MODE=${VITE_TEST_MODE}
 
 COPY index.html tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts ./
 COPY public ./public

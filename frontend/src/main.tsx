@@ -3,10 +3,13 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { AppAuthProvider } from "@/components/app-auth-provider";
 import { ClerkWithRouter } from "@/components/clerk-with-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { isClerkConfigured } from "@/lib/env";
+// === HACKATHON_TEST_MODE_START ===
+import { isClerkConfigured, isTestMode } from "@/lib/env";
+// === HACKATHON_TEST_MODE_END ===
 import { AuthPage } from "@/pages/auth-page";
 import { HomePage } from "@/pages/home-page";
 import App from "./App";
@@ -30,8 +33,11 @@ if (!rootElement) {
 const appTree = (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      {isClerkConfigured ? (
-        <App />
+      {/* === HACKATHON_TEST_MODE_START === */}
+      {isClerkConfigured || isTestMode ? (
+        <AppAuthProvider>
+          <App />
+        </AppAuthProvider>
       ) : (
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -40,6 +46,7 @@ const appTree = (
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
+      {/* === HACKATHON_TEST_MODE_END === */}
       <Toaster position="top-right" />
     </TooltipProvider>
   </QueryClientProvider>
@@ -49,7 +56,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <BrowserRouter>
-        {isClerkConfigured ? <ClerkWithRouter>{appTree}</ClerkWithRouter> : appTree}
+        {/* === HACKATHON_TEST_MODE_START === */}
+        {isClerkConfigured && !isTestMode ? <ClerkWithRouter>{appTree}</ClerkWithRouter> : appTree}
+        {/* === HACKATHON_TEST_MODE_END === */}
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>,
