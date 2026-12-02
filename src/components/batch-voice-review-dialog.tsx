@@ -29,8 +29,8 @@ import { formatINR } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/toast";
 import type { Party } from "@/lib/validations/customer";
 import type {
-  CustomerTransactionType,
-  SupplierTransactionType,
+  CustomerTransactionCreatePayload,
+  SupplierTransactionCreatePayload,
 } from "@/lib/validations/transaction";
 import type { VoiceBatchItem } from "@/lib/validations/voice";
 
@@ -140,6 +140,7 @@ export function BatchVoiceReviewDialog({
   durationSeconds,
 }: BatchVoiceReviewDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const uploadedAudioRef = useRef<{ blob: Blob; fileId: string } | null>(null);
   const titleId = useId();
   const api = useApi();
   const queryClient = useQueryClient();
@@ -195,74 +196,65 @@ export function BatchVoiceReviewDialog({
 
     let sharedAudioFileId: string | null = null;
     if (audioBlob) {
-      try {
-        const mimeType = audioBlob.type || "audio/webm";
-        const ext = mimeType.includes("mp4") ? "m4a" : "webm";
-        const file = new File([audioBlob], `batch-voice-${Date.now()}.${ext}`, {
-          type: mimeType,
-        });
-        const upload = await api.createUploadUrl({
-          filename: file.name,
-          mimeType,
-          scope: "uploads",
-        });
-        await uploadFileToPresignedUrl(upload.uploadUrl, file, undefined, mimeType);
-        sharedAudioFileId = upload.fileId;
-      } catch (error: unknown) {
-        const message =
-          error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.UPLOAD_FAILED];
-        setSubmitError(message);
-        setIsSubmitting(false);
-        return;
+      if (uploadedAudioRef.current?.blob === audioBlob) {
+        sharedAudioFileId = uploadedAudioRef.current.fileId;
+      } else {
+        try {
+          const mimeType = audioBlob.type || "audio/webm";
+          const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+          const file = new File([audioBlob], `batch-voice-${Date.now()}.${ext}`, {
+            type: mimeType,
+          });
+          const upload = await api.createUploadUrl({
+            filename: file.name,
+            mimeType,
+            scope: "uploads",
+          });
+          await uploadFileToPresignedUrl(upload.uploadUrl, file, undefined, mimeType);
+          sharedAudioFileId = upload.fileId;
+          uploadedAudioRef.current = { blob: audioBlob, fileId: upload.fileId };
+        } catch (error: unknown) {
+          const message =
+            error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.UPLOAD_FAILED];
+          setSubmitError(message);
+          setIsSubmitting(false);
+          return;
+        }
       }
     }
 
-    const savedIds = new Set<string>();
     let savedCount = 0;
 
     try {
-      for (const row of rows) {
-        if (!row.selectedParty) {
-          continue;
-        }
-        const amountValue = row.amount.trim();
+      const validRows = rows.filter(
+        (row): row is BatchTransactionDraft & { selectedParty: Party } =>
+          row.selectedParty !== null,
+      );
 
-        if (isSupplierBatch) {
-          const supplierType: SupplierTransactionType =
-            row.txDirection === "payment" ? "payment_made" : "credit_received";
-          await api.createSupplierTransaction({
-            supplier_id: row.selectedParty.id,
-            type: supplierType,
-            amount: amountValue,
-            note: null,
-            audio_file_id: sharedAudioFileId,
-            idempotency_key: row.idempotencyKey,
-          });
-        } else {
-          const customerType: CustomerTransactionType =
-            row.txDirection === "payment" ? "payment_received" : "credit_given";
-          await api.createCustomerTransaction({
-            customer_id: row.selectedParty.id,
-            type: customerType,
-            amount: amountValue,
-            note: null,
-            audio_file_id: sharedAudioFileId,
-            idempotency_key: row.idempotencyKey,
-          });
-        }
-
-        savedIds.add(row.id);
-        savedCount += 1;
+      if (isSupplierBatch) {
+        const payloads: SupplierTransactionCreatePayload[] = validRows.map((row) => ({
+          supplier_id: row.selectedParty.id,
+          type: row.txDirection === "payment" ? "payment_made" : "credit_received",
+          amount: row.amount.trim(),
+          note: null,
+          audio_file_id: sharedAudioFileId,
+          idempotency_key: row.idempotencyKey,
+        }));
+        const saved = await api.createSupplierTransactionsBatch(payloads);
+        savedCount = saved.length;
+      } else {
+        const payloads: CustomerTransactionCreatePayload[] = validRows.map((row) => ({
+          customer_id: row.selectedParty.id,
+          type: row.txDirection === "payment" ? "payment_received" : "credit_given",
+          amount: row.amount.trim(),
+          note: null,
+          audio_file_id: sharedAudioFileId,
+          idempotency_key: row.idempotencyKey,
+        }));
+        const saved = await api.createCustomerTransactionsBatch(payloads);
+        savedCount = saved.length;
       }
     } catch (error: unknown) {
-      if (savedIds.size > 0) {
-        setRows((prev) => prev.filter((row) => !savedIds.has(row.id)));
-        void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
-        void queryClient.invalidateQueries({ queryKey: SUPPLIERS_QUERY_KEY });
-        void queryClient.invalidateQueries({ queryKey: CUSTOMER_TRANSACTIONS_QUERY_KEY });
-        void queryClient.invalidateQueries({ queryKey: SUPPLIER_TRANSACTIONS_QUERY_KEY });
-        void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
-      }
       setSubmitError(getSafeErrorMessage(error));
       setIsSubmitting(false);
       return;
