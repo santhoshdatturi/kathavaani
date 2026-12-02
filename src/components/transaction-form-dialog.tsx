@@ -260,27 +260,22 @@ export function TransactionFormDialog({
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative shrink-0">
-            <CustomerAvatar name={customerName} photoFileId={customerPhotoFileId} />
-            <span
-              className={`absolute -right-0.5 -bottom-0.5 flex size-4.5 items-center justify-center rounded-full border border-card ${
-                isRedDirection
-                  ? "bg-destructive text-destructive-foreground"
-                  : "bg-primary text-primary-foreground"
-              }`}
-              aria-hidden="true"
-            >
-              {isRedDirection ? (
-                <ArrowUpRightIcon className="size-2.5" />
-              ) : (
-                <ArrowDownLeftIcon className="size-2.5" />
-              )}
-            </span>
-          </div>
+          <CustomerAvatar
+            name={customerName}
+            photoFileId={customerPhotoFileId}
+            partyKindBadge={partyKind}
+          />
           <div className="min-w-0">
-            <h1 id={titleId} className="truncate font-sans text-lg font-bold tracking-tight">
-              {dialogTitle}
-            </h1>
+            <div className="flex items-center gap-1.5">
+              <h1 id={titleId} className="truncate font-sans text-lg font-bold tracking-tight">
+                {dialogTitle}
+              </h1>
+              {isRedDirection ? (
+                <ArrowUpRightIcon className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+              ) : (
+                <ArrowDownLeftIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              )}
+            </div>
             <p className="truncate text-xs text-muted-foreground">{customerName}</p>
           </div>
         </div>
