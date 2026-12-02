@@ -353,16 +353,22 @@ export function HeroVoiceDemo() {
                       className="block aspect-square size-10 shrink-0 rounded-full border border-border object-cover"
                     />
                     <span
-                      className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border border-card bg-destructive text-destructive-foreground"
+                      className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border border-card bg-muted text-foreground"
                       aria-hidden="true"
                     >
-                      <ArrowUpRightIcon className="size-2.5" />
+                      <PartyIcon className="size-2.5" />
                     </span>
                   </div>
                   <div className="min-w-0 text-left">
-                    <p className="truncate font-sans text-sm font-bold tracking-tight">
-                      {scenario.dialogTitle}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <p className="truncate font-sans text-sm font-bold tracking-tight">
+                        {scenario.dialogTitle}
+                      </p>
+                      <ArrowUpRightIcon
+                        className="size-3.5 shrink-0 text-destructive"
+                        aria-hidden="true"
+                      />
+                    </div>
                     <p className="truncate text-xs text-muted-foreground">{scenario.partyName}</p>
                   </div>
                 </div>
