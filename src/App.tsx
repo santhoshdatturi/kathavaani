@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useAuth } from "@clerk/react";
 import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 import { Navigate, Route, Routes } from "react-router";
+import { useAppAuth } from "@/hooks/use-app-auth";
 import { AppShell } from "@/components/app-shell";
 import { CustomersView } from "@/components/customers-view";
 import { OnboardingFlow } from "@/components/onboarding-flow";
@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { WorkspaceLayout } from "@/components/workspace-layout";
 import { useApi } from "@/hooks/use-api";
 import { usePreferences } from "@/hooks/use-preferences";
+// === HACKATHON_TEST_MODE_START ===
+import { isTestMode } from "@/lib/env";
+// === HACKATHON_TEST_MODE_END ===
 import { AuthPage } from "@/pages/auth-page";
 import { CustomerDetailPage } from "@/pages/customer-detail-page";
 import { DashboardPage } from "@/pages/dashboard-page";
@@ -77,12 +80,14 @@ function SignedInGate({ crumbLabel, children }: { crumbLabel: string; children: 
 }
 
 function App() {
-  const { isLoaded: isAuthLoaded, isSignedIn, userId } = useAuth();
+  const { isLoaded: isAuthLoaded, isSignedIn, userId } = useAppAuth();
   const api = useApi();
   const syncedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!import.meta.env.DEV || !isSignedIn || !userId) {
+    // === HACKATHON_TEST_MODE_START ===
+    if ((!import.meta.env.DEV && !isTestMode) || !isSignedIn || !userId) {
+      // === HACKATHON_TEST_MODE_END ===
       return;
     }
     if (syncedUserRef.current === userId) {
@@ -101,8 +106,20 @@ function App() {
   return (
     <Routes>
       {isSignedIn ? (
-        <Route element={<WorkspaceLayout />}>
-          <Route path="/" element={<Navigate to="/ledger" replace />} />
+        <>
+          {/* === HACKATHON_TEST_MODE_START === */}
+          {isTestMode && (
+            <>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/sign-in/*" element={<Navigate to="/ledger" replace />} />
+              <Route path="/sign-up/*" element={<Navigate to="/ledger" replace />} />
+            </>
+          )}
+          {/* === HACKATHON_TEST_MODE_END === */}
+          <Route element={<WorkspaceLayout />}>
+            {/* === HACKATHON_TEST_MODE_START === */}
+            {!isTestMode && <Route path="/" element={<Navigate to="/ledger" replace />} />}
+            {/* === HACKATHON_TEST_MODE_END === */}
           <Route
             path="/ledger"
             element={
@@ -130,8 +147,9 @@ function App() {
           <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
           <Route path="/suppliers/:supplierId" element={<SupplierDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/ledger" replace />} />
-        </Route>
+            <Route path="*" element={<Navigate to="/ledger" replace />} />
+          </Route>
+        </>
       ) : (
         <>
           <Route path="/" element={<HomePage />} />
