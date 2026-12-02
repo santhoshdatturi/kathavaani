@@ -304,6 +304,16 @@ export function createApiClient(getToken: TokenGetter) {
       });
     },
 
+    createCustomerTransactionsBatch(
+      items: CustomerTransactionCreatePayload[],
+    ): Promise<CustomerTransaction[]> {
+      return request("/transactions/customer/batch", {
+        method: "POST",
+        body: JSON.stringify({ items }),
+        schema: z.array(customerTransactionSchema),
+      });
+    },
+
     listSupplierTransactions(supplierId?: string): Promise<SupplierTransaction[]> {
       const params = new URLSearchParams();
       if (supplierId) {
@@ -322,6 +332,16 @@ export function createApiClient(getToken: TokenGetter) {
         method: "POST",
         body: JSON.stringify(payload),
         schema: supplierTransactionSchema,
+      });
+    },
+
+    createSupplierTransactionsBatch(
+      items: SupplierTransactionCreatePayload[],
+    ): Promise<SupplierTransaction[]> {
+      return request("/transactions/supplier/batch", {
+        method: "POST",
+        body: JSON.stringify({ items }),
+        schema: z.array(supplierTransactionSchema),
       });
     },
 
